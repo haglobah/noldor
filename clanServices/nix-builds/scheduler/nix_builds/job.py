@@ -7,7 +7,8 @@ flow here is tested with fakes. Results:
 - skipped: the commit has no buildJobs for this system. No commit status.
 - failure: evaluation or the build failed, or outputs never reached the
   cache. The commit gets a red status and is not retried automatically.
-- error: the builder could not be started or vanished mid-build. Not the
+- error: the builder could not be started or vanished mid-build, or the
+  derivations were garbage-collected before the copy. Not the
   commit's fault: no result is recorded, so the next poll retries it.
 """
 
@@ -33,6 +34,10 @@ class NoBuildJobs(Exception):
 
 class BuilderGone(Exception):
     """The builder disappeared during the build (deleted, crashed)."""
+
+
+class DrvsGone(Exception):
+    """The evaluated derivations left the local store before the copy."""
 
 
 @dataclass(frozen=True)
@@ -70,6 +75,8 @@ def run_job(push, ops) -> Result:
         ops.build(builder, jobs.drvs)
     except BuilderGone as e:
         return _finish(push, ops, Result("error", f"builder lost: {e}"))
+    except DrvsGone as e:
+        return _finish(push, ops, Result("error", str(e)))
     except Exception as e:
         return _finish(push, ops, Result("failure", f"build failed: {e}"))
 

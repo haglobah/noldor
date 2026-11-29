@@ -1,31 +1,25 @@
 """The nix commands: evaluate buildJobs, ask the cache, build on aule."""
 
 import collections
-import json
 import os
+import shutil
 import subprocess
 import sys
 import time
 
-from .job import BuildJobs, NoBuildJobs
+from .job import BuildJobs, DrvsGone, NoBuildJobs
 
 FEATURES = "experimental-features = nix-command flakes\n"
 
-# Evaluates a pinned commit's buildJobs.<system> to drv and output paths,
-# or null when the flake has none. Flat attribute sets only, like a
-# hydraJobs set without nesting.
+# Instantiates a pinned commit's buildJobs.<system>, a flat attribute set
+# of derivations like a hydraJobs set without nesting. An empty set when the
+# flake has none.
 EVAL = """
 let
   flake = builtins.getFlake "github:{repo}/{sha}";
   system = "{system}";
 in
-if flake ? buildJobs && flake.buildJobs ? ${{system}} then
-  builtins.mapAttrs (name: drv: {{
-    drv = drv.drvPath;
-    outs = map (o: drv.${{o}}.outPath) (drv.outputs or [ "out" ]);
-  }}) flake.buildJobs.${{system}}
-else
-  null
+flake.buildJobs.${{system}} or {{ }}
 """
 
 
@@ -59,12 +53,16 @@ class Nix:
         cache_credentials,
         ssh_key,
         known_hosts,
+        roots_dir,
         ssh_user="nix-ssh",
         run=run,
+        readlink=os.readlink,
         sleep=time.sleep,
         clock=time.monotonic,
     ):
         self.run = run
+        self.readlink = readlink
+        self.roots_dir = roots_dir
         self.system = system
         self.cache_store = cache_store
         self.cache_credentials = cache_credentials
@@ -82,23 +80,43 @@ class Nix:
         return out
 
     def eval_jobs(self, push, token: str) -> BuildJobs:
+        """Instantiates the commit's buildJobs, each .drv rooted.
+
+        Nothing else roots a fresh .drv: a garbage collection between the
+        evaluation and the copy to aule (orthanc collects whenever its disk
+        runs low, min-free) would delete it. nix-instantiate adds the roots
+        while it still holds the paths. They live until the next job's
+        evaluation replaces them, and keep the derivations' closures (input
+        derivations and sources) too.
+        """
         expr = EVAL.format(repo=push.repo, sha=push.sha, system=self.system)
+        shutil.rmtree(self.roots_dir, ignore_errors=True)
+        os.makedirs(self.roots_dir)
         # The token is a nix setting, so it never shows up in argv (ps).
         env = {"NIX_CONFIG": FEATURES + f"access-tokens = github.com={token}\n"}
         rc, out, err = self.run(
-            ["nix", "eval", "--json", "--impure", "--expr", expr], env
+            [
+                "nix-instantiate",
+                "--add-root",
+                os.path.join(self.roots_dir, "drv"),
+                "--expr",
+                expr,
+            ],
+            env,
         )
         if rc != 0:
             last = err.strip().splitlines()[-3:]
-            raise NixFailed(f"nix eval exited {rc}: " + " | ".join(last))
-        jobs = json.loads(out)
-        if jobs is None:
+            raise NixFailed(f"nix-instantiate exited {rc}: " + " | ".join(last))
+        drvs = [self.readlink(root) for root in out.split()]
+        if not drvs:
             raise NoBuildJobs(f"no buildJobs.{self.system} in the flake")
-        names = sorted(jobs)
-        return BuildJobs(
-            drvs=[jobs[n]["drv"] for n in names],
-            outputs=[o for n in names for o in jobs[n]["outs"]],
+        rc, out, err = self.run(
+            ["nix-store", "--query", "--outputs", *drvs], {"NIX_CONFIG": FEATURES}
         )
+        if rc != 0:
+            last = err.strip().splitlines()[-3:]
+            raise NixFailed(f"nix-store --query exited {rc}: " + " | ".join(last))
+        return BuildJobs(drvs=drvs, outputs=out.split())
 
     def _cached(self, path: str) -> bool:
         # A zero negative TTL: a path pushed a minute ago must count.
@@ -143,7 +161,13 @@ class Nix:
         """
         store = f"ssh-ng://{self.ssh_user}@{ip}"
         env = self._ssh_env()
-        self._nix(["copy", "--derivation", "--to", store, *drvs], env)
+        try:
+            self._nix(["copy", "--derivation", "--to", store, *drvs], env)
+        except NixFailed as e:
+            # Not the commit's fault: the next poll evaluates it again.
+            if "is not valid" in str(e):
+                raise DrvsGone(f"derivations collected before the copy: {e}") from e
+            raise
         self._nix(
             ["build", "--store", store, "--no-link", "-L", *[f"{d}^*" for d in drvs]],
             env,

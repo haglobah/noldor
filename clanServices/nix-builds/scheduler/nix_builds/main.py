@@ -134,6 +134,7 @@ def serve(config: dict):
         ssh_key=b["sshKeyFile"],
         known_hosts=b["knownHostsFile"],
         ssh_user=b["user"],
+        roots_dir=os.path.join(config["stateDir"], "gcroots"),
     )
     ops = Ops(github, hetzner, nix, boot_timeout=b["bootTimeout"])
     scheduler = Scheduler(

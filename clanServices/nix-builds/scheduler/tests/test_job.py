@@ -1,6 +1,6 @@
 import unittest
 
-from nix_builds.job import BuilderGone, BuildJobs, NoBuildJobs, run_job
+from nix_builds.job import BuilderGone, BuildJobs, DrvsGone, NoBuildJobs, run_job
 from nix_builds.webhook import Push
 
 JOB = Push("haglobah/ht", "refs/heads/main", "c" * 40, "main")
@@ -115,6 +115,16 @@ class RunJob(unittest.TestCase):
 
         def gone(builder, drvs):
             raise BuilderGone("aule was deleted during the build")
+
+        ops.build = gone
+        self.assertEqual(run_job(JOB, ops).state, "error")
+
+    def test_derivations_collected_before_the_copy_are_an_error(self):
+        # A garbage collection on the scheduler's host, not the commit.
+        ops = FakeOps()
+
+        def gone(builder, drvs):
+            raise DrvsGone("path '/nix/store/d1.drv' is not valid")
 
         ops.build = gone
         self.assertEqual(run_job(JOB, ops).state, "error")

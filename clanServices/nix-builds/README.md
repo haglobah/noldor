@@ -17,7 +17,10 @@ Design and decisions: `docs/nix-builds-plan.md`.
    matching `tagPattern` (default `v*`). One job per ref: a newer commit
    replaces a queued one. One job runs at a time.
 3. It evaluates `buildJobs.x86_64-linux` of that commit (GitHub tarball,
-   App installation token) and asks R2 for every output.
+   App installation token) and asks R2 for every output. The evaluation
+   roots each `.drv` (`/var/lib/nix-builds/gcroots`, until the next job),
+   so orthanc's low-disk garbage collection cannot delete it before the
+   copy to aule.
 4. All outputs cached (an earlier build, or the same outputs from another
    commit): done, green commit status. aule stays off.
 5. Otherwise it starts aule from its newest snapshot (CX53, then CCX33;
@@ -36,7 +39,7 @@ Results:
 | success | every output is in R2                                           | success       | no                    |
 | skipped | no `buildJobs.x86_64-linux`                                     | none          | no                    |
 | failure | evaluation or build failed, or outputs never reached R2         | failure       | no (`nix-builds retry`) |
-| error   | aule did not start, vanished mid-build, or R2 lookups failed    | error         | every poll            |
+| error   | aule did not start, vanished mid-build, R2 lookups failed, or the derivations were collected before the copy | error | every poll |
 
 A failure posts to ntfy. An error posts once per commit while it retries.
 
