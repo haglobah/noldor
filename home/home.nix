@@ -241,8 +241,14 @@
           xkb-options = [ "terminate:ctrl_alt_bksp" ];
           # us-lozenge is defined in machines/gondor/config.nix.
           sources = [
-            (lib.hm.gvariant.mkTuple [ "xkb" "us-lozenge" ])
-            (lib.hm.gvariant.mkTuple [ "xkb" "de" ])
+            (lib.hm.gvariant.mkTuple [
+              "xkb"
+              "us-lozenge"
+            ])
+            (lib.hm.gvariant.mkTuple [
+              "xkb"
+              "de"
+            ])
           ];
         };
 
@@ -334,6 +340,8 @@
 
         "org/gnome/shell" = {
           disable-user-extensions = false;
+          # GNOME hides Log Out from the power menu on single-user machines.
+          always-show-log-out = true;
 
           enabled-extensions = [ "run-or-raise@edvard.cz" ];
         };
