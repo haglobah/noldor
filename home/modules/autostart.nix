@@ -18,8 +18,8 @@
       [Desktop Entry]
       Type=Application
       Name=todos.humane.tools
-      Comment=Start the todos.humane.tools PWA
-      Exec=chromium-app https://todos.humane.tools
+      Comment=Start todos.humane.tools in its frameless window
+      Exec=frameless-app https://todos.humane.tools --frameless-background=f4f4f5
       X-GNOME-Autostart-enabled=true
       OnlyShowIn=GNOME;
     '';

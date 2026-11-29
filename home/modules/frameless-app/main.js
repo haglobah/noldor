@@ -9,6 +9,9 @@ const { app, BrowserWindow, Menu, session, shell } = require("electron")
 const path = require("node:path")
 
 const site = new URL(process.argv.find((a) => /^https?:\/\//.test(a)))
+// The window's color before the page paints, the site's own: --frameless-background=rrggbb.
+const backgroundArg = process.argv.find((a) => /^--frameless-background=[0-9a-f]{6}$/i.test(a))
+const background = backgroundArg ? "#" + backgroundArg.split("=")[1] : "#24201d"
 
 // The window's class (X11) and app_id (Wayland) is the name in the
 // package.json frameless-app writes for the site: its host, dots as dashes.
@@ -34,7 +37,7 @@ else {
       width: 1600,
       height: 1000,
       frame: false,
-      backgroundColor: "#24201d",
+      backgroundColor: background,
       webPreferences: { preload: path.join(__dirname, "preload.js") },
     })
     win.webContents.setWindowOpenHandler(({ url }) => {
