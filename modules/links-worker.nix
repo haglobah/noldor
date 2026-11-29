@@ -47,22 +47,6 @@ in
     '';
   };
 
-  # Its own generator so adding it never re-runs the one above (a new VAPID
-  # pair would make every device re-enable push). A fine-grained token with
-  # Issues read/write on haglobah/media-inbox: the minute cron files
-  # `errorReports` as issues (worker/src/errorIssues.ts), including the
-  # backlog from before the token existed.
-  clan.core.vars.generators.links-worker-issues = {
-    files."env" = { };
-    prompts."github-issues-token" = {
-      type = "hidden";
-      description = "Fine-grained GitHub token, Issues read/write on haglobah/media-inbox";
-    };
-    script = ''
-      echo "GITHUB_ISSUES_TOKEN=$(cat "$prompts/github-issues-token")" > "$out/env"
-    '';
-  };
-
   services.links-worker = {
     enable = true;
     # Releases ship with media-inbox's `just deploy-worker`, not a system
@@ -86,7 +70,6 @@ in
     };
     environmentFiles = [
       secrets.files."env".path
-      config.clan.core.vars.generators.links-worker-issues.files."env".path
       # ACCOUNTS_CLIENT_SECRET: todo-home holds the same value as
       # OIDC_LINKS_CLIENT_SECRET (./humane-accounts.nix).
       config.clan.core.vars.generators.humane-accounts-links.files."links_env".path
