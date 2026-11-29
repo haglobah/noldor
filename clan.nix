@@ -220,6 +220,7 @@ in
           inputs.media-inbox.nixosModules.worker
           ./modules/links-worker.nix
           ./modules/updater-alerts.nix
+          ./modules/cirdan-deploys-orthanc.nix
 
           # inputs.colab.nixosModules.default
           # ./modules/colab.nix
