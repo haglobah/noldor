@@ -37,6 +37,54 @@
     "flow.humane.tools".appId = "alcbjnnfdefohcilaaflckadfneglggi";
   };
 
+  # Sites frameless-app opens (below), by host: each gets a menu entry with its
+  # icon (frameless-app/icons/<host>.svg), named after its window's app id, so
+  # GNOME shows that icon for the window. run-or-raise.nix gives them keys.
+  options.framelessApps = lib.mkOption {
+    type = lib.types.attrsOf (
+      lib.types.submodule (
+        { name, config, ... }:
+        {
+          options.title = lib.mkOption {
+            type = lib.types.str;
+            description = "The app's name in the menu.";
+          };
+          options.background = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            description = ''
+              The page's own background (hex, no "#": run-or-raise's
+              shortcuts.conf is not quoted), so the window shows no other color
+              before its first paint. null: frameless-app's default, Flow's.
+            '';
+          };
+          options.command = lib.mkOption {
+            type = lib.types.str;
+            readOnly = true;
+            default =
+              "frameless-app https://${name}"
+              + lib.optionalString (config.background != null) " --frameless-background=${config.background}";
+            description = "What opens the site's window.";
+          };
+        }
+      )
+    );
+    default = { };
+    description = "Sites in frameless windows, by host.";
+  };
+
+  config.framelessApps = {
+    "todos.humane.tools" = {
+      title = "Todos";
+      background = "f4f4f5";
+    };
+    "mail.humane.tools" = {
+      title = "Mail";
+      background = "f6f5f1";
+    };
+    "flow.humane.tools".title = "Flow";
+  };
+
   # Opens a URL as a Chromium app window in its own user data dir, so the
   # extensions of the main profile (Bitwarden, Vimium, ...) stay out of it.
   # All app windows share this dir, and with it their logins.
@@ -69,7 +117,9 @@
     # window controls, which a Chromium app window always keeps
     # (frameless-app/main.js).
     # Electron names the window after the app's package.json, so each site gets
-    # one of its own, named after its host (--class has no effect).
+    # one of its own, named after its host (--class has no effect): its
+    # desktopName is the window's class (X11) and app id (Wayland), the host
+    # with dashes for dots, and the name of the site's menu entry (below).
     # frameless-app <url> [--frameless-background=rrggbb]
     # frameless-app humane-desktop://open?url=<callback>: a sign-in back from
     # the system browser (ht's ADR-010), for the window of the callback's site.
@@ -80,19 +130,35 @@
       esac
       dir="''${XDG_CACHE_HOME:-$HOME/.cache}/frameless-apps/$host"
       mkdir -p "$dir"
-      printf '{"name":"%s","main":"%s/main.js"}\n' "$host" "${./frameless-app}" > "$dir/package.json"
+      printf '{"name":"%s","desktopName":"%s.desktop","main":"%s/main.js"}\n' "$host" "''${host//./-}" "${./frameless-app}" > "$dir/package.json"
       exec ${pkgs.electron}/bin/electron --ozone-platform-hint=auto "$dir" "$@"
     '')
   ];
 
-  # The system browser hands humane.tools sign-ins back on humane-desktop://
-  # (frameless-app/main.js): this entry makes frameless-app its handler.
-  config.xdg.desktopEntries.frameless-app = {
-    name = "humane.tools sign-in";
-    exec = "frameless-app %u";
-    noDisplay = true;
-    mimeType = [ "x-scheme-handler/humane-desktop" ];
-  };
+  config.xdg.desktopEntries = {
+    # The system browser hands humane.tools sign-ins back on humane-desktop://
+    # (frameless-app/main.js): this entry makes frameless-app its handler.
+    frameless-app = {
+      name = "humane.tools sign-in";
+      exec = "frameless-app %u";
+      noDisplay = true;
+      mimeType = [ "x-scheme-handler/humane-desktop" ];
+    };
+  }
+  # A menu entry per frameless site, named as its windows' app id: GNOME takes
+  # the windows' icon from it (Wayland ignores the one a window sets itself).
+  // lib.mapAttrs' (
+    host: site:
+    let
+      appId = lib.replaceStrings [ "." ] [ "-" ] host;
+    in
+    lib.nameValuePair appId {
+      name = site.title;
+      exec = site.command;
+      icon = "${./frameless-app/icons}/${host}.svg";
+      settings.StartupWMClass = appId;
+    }
+  ) config.framelessApps;
 
   config.programs.firefox =
     let
