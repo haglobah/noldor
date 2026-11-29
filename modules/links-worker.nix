@@ -80,10 +80,16 @@ in
       APP_URL = "https://links.humane.tools";
       EMAIL_FROM = "recommendations@media.humane.tools";
       VAPID_SUBJECT = "mailto:bah@posteo.de";
+      # "Sign in with humane.tools" (media-inbox's ADR-006): Links is the
+      # provider's `links` client (./todo-home.nix, linksOrigins).
+      ACCOUNTS_URL = "https://accounts.humane.tools";
     };
     environmentFiles = [
       secrets.files."env".path
       config.clan.core.vars.generators.links-worker-issues.files."env".path
+      # ACCOUNTS_CLIENT_SECRET: todo-home holds the same value as
+      # OIDC_LINKS_CLIENT_SECRET (./humane-accounts.nix).
+      config.clan.core.vars.generators.humane-accounts-links.files."links_env".path
     ];
   };
 }
