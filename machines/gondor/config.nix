@@ -12,6 +12,7 @@
   imports = [
     ./hardware.nix
     ./studio-display-watchdog.nix
+    ./bluetooth-debug.nix
     ../../modules/storagebox-secret.nix
     ../../modules/storagebox-share.nix
     ../../modules/nix-access-tokens.nix
