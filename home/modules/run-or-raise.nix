@@ -24,11 +24,20 @@ let
   };
 
   # A site in a window without any frame (frameless-app, browsers.nix): its
-  # class is the host with dashes for dots.
-  framelessApp = host: {
-    command = "frameless-app https://${host}";
-    wmClass = "/^${escapeRegex (lib.replaceStrings [ "." ] [ "-" ] host)}$/";
-  };
+  # class is the host with dashes for dots. background: the page's own (hex,
+  # no "#": shortcuts.conf is not quoted), so the window shows no other color
+  # before its first paint.
+  framelessApp =
+    {
+      host,
+      background ? null,
+    }:
+    {
+      command =
+        "frameless-app https://${host}"
+        + lib.optionalString (background != null) " --frameless-background=${background}";
+      wmClass = "/^${escapeRegex (lib.replaceStrings [ "." ] [ "-" ] host)}$/";
+    };
 
   line =
     {
@@ -70,7 +79,13 @@ let
       command = "pcmanfm";
       wmClass = "pcmanfm";
     }
-    ({ key = "<Super>h"; } // chromiumApp "todos.humane.tools")
+    (
+      { key = "<Super>h"; }
+      // framelessApp {
+        host = "todos.humane.tools";
+        background = "f4f4f5";
+      }
+    )
     # Links' desktop app (machines/gondor/config.nix); its X11 class and
     # Wayland app id are links-desktop.
     {
@@ -79,7 +94,7 @@ let
       wmClass = "links-desktop";
     }
     ({ key = "<Super>m"; } // chromiumApp "mail.humane.tools")
-    ({ key = "<Super>i"; } // framelessApp "flow.humane.tools")
+    ({ key = "<Super>i"; } // framelessApp { host = "flow.humane.tools"; })
   ];
 
   # Apps whose windows are split between shortcuts: each claim grabs the
