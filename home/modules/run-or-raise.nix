@@ -93,7 +93,13 @@ let
       command = "links-desktop";
       wmClass = "links-desktop";
     }
-    ({ key = "<Super>m"; } // chromiumApp "mail.humane.tools")
+    (
+      { key = "<Super>m"; }
+      // framelessApp {
+        host = "mail.humane.tools";
+        background = "f6f5f1";
+      }
+    )
     ({ key = "<Super>i"; } // framelessApp { host = "flow.humane.tools"; })
   ];
 
