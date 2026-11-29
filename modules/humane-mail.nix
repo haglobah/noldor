@@ -144,6 +144,12 @@ in
       authServiceUrl = "https://dev.todos.humane.tools";
       environmentFile = config.clan.core.vars.generators.humane-mail-dev.files.mail_env.path;
       extraEnvironmentFiles = [ googleEnv ];
+      # Dev deploys on every push to main, and orthanc's disk is small: one
+      # known-good snapshot to roll back to and one nightly are enough.
+      backup = {
+        keepKnownGood = 1;
+        keepOther = 1;
+      };
       autoUpdate = common.autoUpdate // {
         strategy = "branch";
         branch = "main";
