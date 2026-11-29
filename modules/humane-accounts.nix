@@ -35,7 +35,7 @@ in
         echo "OIDC_MAIL_CLIENT_SECRET=$secret" > "$out/mail_env"
       '';
     };
-    # Links (media-inbox's ADR-006): its worker (./links-worker.nix) is the
+    # Links (media-inbox's ADR-007): its worker (./links-worker.nix) is the
     # client, on orthanc like the provider, so both files stay there.
     humane-accounts-links = {
       files."todo_env" = { };

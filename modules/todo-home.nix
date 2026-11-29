@@ -100,7 +100,7 @@ in
     # Notable on formenos (./notable.nix).
     notableOrigins = [ "https://notable.hagenlocher.me" ];
     # Links (./links-worker.nix): the app takes the callback, the worker
-    # exchanges the code (media-inbox's ADR-006).
+    # exchanges the code (media-inbox's ADR-007).
     linksOrigins = [ "https://links.humane.tools" ];
     # Shared sessions with mail.humane.tools (ht/apps/mail/README.md, "Running
     # against a real account"): the parent cookie domain lets a Todo login
