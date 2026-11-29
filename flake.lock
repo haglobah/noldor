@@ -1002,11 +1002,11 @@
         "portless": "portless_2"
       },
       "locked": {
-        "lastModified": 1795964194,
-        "narHash": "sha256-AP61hiW+a0SWw9CJ6PRGpg4VZa3Lk52nqC1fkGbZ4co=",
+        "lastModified": 1795984334,
+        "narHash": "sha256-AKG+01kymffvU2fO7omWza4BiJXrp3jloEH05Dr8W48=",
         "ref": "refs/heads/main",
-        "rev": "00c72d86dfa4a41e7acd5867f917fbf94581382a",
-        "revCount": 391,
+        "rev": "904784bb5d2393f88a95e44fd38e622bcf318429",
+        "revCount": 396,
         "type": "git",
         "url": "ssh://git@github.com/haglobah/media-inbox.git"
       },
