@@ -83,11 +83,27 @@ let
   };
   googleEnv = config.clan.core.vars.generators.humane-mail-google.files.google_env.path;
 
+  # Read & review ↔ Links (ht's docs/adr/ADR-007): prod Mail and the Links
+  # worker (./links-worker.nix) hold one secret, and Mail names each owner by
+  # their humane.tools account, which Links records at sign-in. Its own
+  # generator, so it never touches CREDENTIALS_KEY. Prod only: dev Mail signs
+  # in against dev Todos, whose users Links does not know, so dev runs
+  # without the bridge.
+  linksBridge = {
+    files."mail_env" = { };
+    files."links_env" = { };
+    runtimeInputs = [ pkgs.openssl ];
+    script = ''
+      secret=$(openssl rand -hex 32)
+      echo "LINKS_BRIDGE_TOKEN=$secret" > "$out/mail_env"
+      echo "MAIL_BRIDGE_SECRET=$secret" > "$out/links_env"
+    '';
+  };
+
   common = {
     enable = true;
     frontend = mailPackages.mail-frontend;
     backend = mailPackages.mail-backend;
-    linksWorkerUrl = "https://worker.links.humane.tools";
     autoUpdate = {
       enable = true;
       repo = "git@github.com:haglobah/ht.git";
@@ -108,6 +124,7 @@ in
     humane-mail-prod = bridge "https://mail.humane.tools";
     humane-mail-dev = bridge "https://dev.mail.humane.tools";
     humane-mail-google = googleOAuth;
+    mail-links-bridge = linksBridge;
   };
 
   clan.core.state.humane-mail = {
@@ -127,10 +144,12 @@ in
       # Sign-in through humane.tools accounts (ht's ADR-005, stage 2); the
       # client secret is in ./humane-accounts.nix.
       accountsUrl = "https://accounts.humane.tools";
+      linksWorkerUrl = "https://worker.links.humane.tools";
       environmentFile = config.clan.core.vars.generators.humane-mail-prod.files.mail_env.path;
       extraEnvironmentFiles = [
         googleEnv
         config.clan.core.vars.generators.humane-accounts-mail.files.mail_env.path
+        config.clan.core.vars.generators.mail-links-bridge.files.mail_env.path
       ];
       autoUpdate = common.autoUpdate // {
         strategy = "tag";

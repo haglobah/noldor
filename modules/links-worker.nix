@@ -73,6 +73,9 @@ in
       # ACCOUNTS_CLIENT_SECRET: todo-home holds the same value as
       # OIDC_LINKS_CLIENT_SECRET (./humane-accounts.nix).
       config.clan.core.vars.generators.humane-accounts-links.files."links_env".path
+      # MAIL_BRIDGE_SECRET: prod Mail holds the same value as
+      # LINKS_BRIDGE_TOKEN (./humane-mail.nix).
+      config.clan.core.vars.generators.mail-links-bridge.files."links_env".path
     ];
   };
 }
