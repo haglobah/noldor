@@ -22,6 +22,7 @@ let
     "humane-accounts-todos"
     "humane-accounts-mail"
     "humane-accounts-notable"
+    "humane-accounts-links"
   ];
 in
 {
@@ -91,13 +92,16 @@ in
     envFiles = envFiles ++ [ (mailBridgeEnv "prod") ] ++ accountsEnv;
     # humane.tools accounts as an OIDC provider (ht's docs/adr/ADR-005, stage
     # 2): sign-in moves to accounts.humane.tools (DNS: A record to orthanc,
-    # DNS-only). Todos, Mail and Notable are its clients. The shared cookie
+    # DNS-only). Todos, Mail, Notable and Links are its clients. The shared cookie
     # below stays until stage 3: Flow's core and notes.humane.tools still sign
     # in with it.
     accountsDomain = "accounts.humane.tools";
     mailOrigins = [ "https://mail.humane.tools" ];
     # Notable on formenos (./notable.nix).
     notableOrigins = [ "https://notable.hagenlocher.me" ];
+    # Links (./links-worker.nix): the app takes the callback, the worker
+    # exchanges the code (media-inbox's ADR-007).
+    linksOrigins = [ "https://links.humane.tools" ];
     # Shared sessions with mail.humane.tools (ht/apps/mail/README.md, "Running
     # against a real account"): the parent cookie domain lets a Todo login
     # carry over to Mail; the prefix is new, so every user signs in once more
