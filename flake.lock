@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1792507013,
-        "narHash": "sha256-8tKjSQajD3mUND1GaAuaWTcuyUpgcGsh5V+l4ibzC7U=",
+        "lastModified": 1795823210,
+        "narHash": "sha256-yPlK2RCDORlzdflKxIudPZ1fspEGTvHxrdUl54R1mOk=",
         "owner": "ryantm",
         "repo": "agenix",
-        "rev": "5e5b88a0c8e56f291a108c2fe9934054d9745b2e",
+        "rev": "60b6a60f2503f93d131b74c2f7f8600dc6ffbb28",
         "type": "github"
       },
       "original": {
@@ -220,11 +220,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1795601684,
-        "narHash": "sha256-82Re0lBl8qLEPnDYKjf+p0bw5JzlVXq9O+3q0KnAagI=",
+        "lastModified": 1795767995,
+        "narHash": "sha256-ttivMJX0RaqFVnq08hWVlxAZA3wFN/1MA1ryrm3MwzA=",
         "owner": "catppuccin",
         "repo": "nix",
-        "rev": "d8561c05d09cd22d175b0cb50de634a4214a4c3e",
+        "rev": "52d3e4d6acd366265fdb19e64c660b40c5ba4ee4",
         "type": "github"
       },
       "original": {
@@ -490,11 +490,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1795665773,
-        "narHash": "sha256-HK36/qO4Wh8UArUJOEnIwBuWho2ESpiNzRmv1dvTp6I=",
+        "lastModified": 1795838584,
+        "narHash": "sha256-Y1K13hFiCuqQr1Mosolh+3Bvn+l3VGHdDBn8zwC0lCU=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "f4ec2979b3167a58cc74fb34ccaef7dd55c66083",
+        "rev": "644a9604258e90611baf6023ec19448cff8f4102",
         "type": "gitlab"
       },
       "original": {
@@ -878,11 +878,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795713076,
-        "narHash": "sha256-GUY/RHSSnAJKKI3xk7xrSXrsXFgIOgFrRJOD4uub5J8=",
+        "lastModified": 1795827905,
+        "narHash": "sha256-Udjs2j0EkvK+qGXKHRIQwXWRgzNBIl4oXSUktuOzbmQ=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "361da94fb55c67094ec47322d2757d6616a0de92",
+        "rev": "5f5abf5eb8de62d954232f3797b5bf4505656b91",
         "type": "github"
       },
       "original": {
@@ -939,11 +939,11 @@
         "portless": "portless"
       },
       "locked": {
-        "lastModified": 1795610653,
-        "narHash": "sha256-b0d+iNpp2FqjtuJqZ+TZsC1lpOaqVjASiHPjQ4yqXlk=",
+        "lastModified": 1795909127,
+        "narHash": "sha256-6T1NR6X0x574o+fB7vnmGBge9PgE+b9FSEpNs6N3d0Q=",
         "ref": "refs/heads/main",
-        "rev": "fd64704f68a654e68f694814f46d789b1604869f",
-        "revCount": 924,
+        "rev": "8f31f7c909fd00b0855871a250e769095778cb3e",
+        "revCount": 941,
         "type": "git",
         "url": "ssh://git@github.com/haglobah/ht.git"
       },
@@ -981,11 +981,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795719507,
-        "narHash": "sha256-8UiMQhBVMxmWHJcvyJBC2vK4ObTmCdvzhfB4FvjErsA=",
+        "lastModified": 1795908303,
+        "narHash": "sha256-Iqrm6vUE8eWjy0oreLd8us06CzaPz6lA25P0dNd+vfY=",
         "owner": "numtide",
         "repo": "iets",
-        "rev": "6b9211752b8cde37ec4df341c317552d96cc684d",
+        "rev": "e7cafa5626f531b2426299ba5b76a26a52a5d9cc",
         "type": "github"
       },
       "original": {
@@ -1002,11 +1002,11 @@
         "portless": "portless_2"
       },
       "locked": {
-        "lastModified": 1795728649,
-        "narHash": "sha256-3Qf0OYXA03sJnI0ZHQBIFHd1Mb9BJHz6TKkr1uROmS4=",
+        "lastModified": 1795910197,
+        "narHash": "sha256-0rEJxNDLbPR0CgubHfViUeCjosIasmlHRYzRm6ridn4=",
         "ref": "refs/heads/main",
-        "rev": "8a359ba30e63cb0fbd19ab24145e9eb4d2ae1b5a",
-        "revCount": 353,
+        "rev": "db3f648c0f20b07e3b599ed6f72bb0fc1d065cdb",
+        "revCount": 361,
         "type": "git",
         "url": "ssh://git@github.com/haglobah/media-inbox.git"
       },
@@ -1284,11 +1284,11 @@
     },
     "nixpkgs_12": {
       "locked": {
-        "lastModified": 1795234589,
-        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "lastModified": 1795761588,
+        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
         "type": "github"
       },
       "original": {
