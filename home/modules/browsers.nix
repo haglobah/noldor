@@ -71,14 +71,28 @@
     # Electron names the window after the app's package.json, so each site gets
     # one of its own, named after its host (--class has no effect).
     # frameless-app <url> [--frameless-background=rrggbb]
+    # frameless-app humane-desktop://open?url=<callback>: a sign-in back from
+    # the system browser (ht's ADR-010), for the window of the callback's site.
     (pkgs.writeShellScriptBin "frameless-app" ''
-      host=$(printf '%s' "$1" | ${pkgs.gnused}/bin/sed -E 's#^https?://([^/]+).*#\1#')
+      case "$1" in
+        humane-desktop:*) host=$(printf '%s' "$1" | ${pkgs.gnused}/bin/sed -E 's#.*[?&]url=https?(%3A|:)(%2F|/)(%2F|/)([^%/?&]+).*#\4#I') ;;
+        *) host=$(printf '%s' "$1" | ${pkgs.gnused}/bin/sed -E 's#^https?://([^/]+).*#\1#') ;;
+      esac
       dir="''${XDG_CACHE_HOME:-$HOME/.cache}/frameless-apps/$host"
       mkdir -p "$dir"
       printf '{"name":"%s","main":"%s/main.js"}\n' "$host" "${./frameless-app}" > "$dir/package.json"
       exec ${pkgs.electron}/bin/electron --ozone-platform-hint=auto "$dir" "$@"
     '')
   ];
+
+  # The system browser hands humane.tools sign-ins back on humane-desktop://
+  # (frameless-app/main.js): this entry makes frameless-app its handler.
+  config.xdg.desktopEntries.frameless-app = {
+    name = "humane.tools sign-in";
+    exec = "frameless-app %u";
+    noDisplay = true;
+    mimeType = [ "x-scheme-handler/humane-desktop" ];
+  };
 
   config.programs.firefox =
     let
