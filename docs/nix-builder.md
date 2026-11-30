@@ -13,15 +13,24 @@ to build. It is role `builder` of the nix-builds clan service
   key (`nix-builds-builder-key`), from its post-build hook.
 - It **deletes itself** when idle (below).
 
-gondor does not build on aule. gondor only refreshes the snapshot and can
-look at or delete the server.
+aule is also the **build host of orthanc's deploys** (`just deploy-orthanc`,
+from gondor or from cirdan's agent): `nix-builder up`, then `clan machines
+update orthanc --build-host root@aule --upload-inputs`. The deploying machine
+evaluates and uploads the flake inputs (aule can't read the private repos),
+aule builds and copies the closure to orthanc with its own nix-daemon-only key
+(`machines/aule/deploys.nix`, `modules/aule-deploys.nix`), and the deploying
+machine activates. Nothing of the closure lands in the deployer's store, which
+on cirdan filled the disk (~20 GB per deploy). cirdan's agent logs in to aule
+as root with `keys/cirdan-agent-aule-deploy.pub` and starts it with the shared
+Hetzner token, like gondor (`modules/nix-builder-operator.nix`).
 
 | File                                        | What                                                   |
 | ------------------------------------------- | ------------------------------------------------------ |
 | `machines/aule/`                            | hardware: qemu-guest profile, disko, growpart          |
 | `clanServices/nix-builds/builder.nix`       | `nix-ssh`, the reaper, push settings                   |
 | `clanServices/nix-builds/reaper/`           | the pure self-deletion decision                        |
-| `modules/nix-builder-operator.nix`          | gondor: `nix-builder` CLI and the ssh alias `aule`     |
+| `modules/nix-builder-operator.nix`          | gondor, cirdan: `nix-builder` CLI and the ssh alias `aule` |
+| `machines/aule/deploys.nix`                 | aule as deploy build host: its copy key, who may log in |
 | `modules/nix-builder/nix-builder.sh`        | the CLI behind the `builder-*` recipes                 |
 
 ## Costs

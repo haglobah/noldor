@@ -9,9 +9,13 @@ deploy-formenos:
 orthanc:
     clan ssh orthanc -c fish
 
-# Same for the other 4GB VPS: orthanc OOMs on nix builds.
+# orthanc (4GB) OOMs on nix builds. Built on aule, which copies the closure to
+# orthanc itself (machines/aule/deploys.nix), so a deploy from cirdan leaves
+# nothing in cirdan's small store. --upload-inputs: aule can't read the
+# private inputs. aule deletes itself when idle.
 deploy-orthanc:
-    clan machines update orthanc --build-host localhost
+    nix-builder up
+    clan machines update orthanc --build-host root@aule --upload-inputs
 
 storage-box:
     ssh -p 23 u366465@u366465.your-storagebox.de

@@ -3,7 +3,8 @@
 # on aule as root. This key lets that copy in without Beat's forwarded agent.
 # Each target authorizes it for nix-daemon only (../../modules/aule-deploys.nix),
 # so aule can add store paths but never activate or log in; activation still
-# goes over gondor's own connection.
+# goes over the deploying machine's own connection (gondor's, or cirdan's for
+# orthanc: ../../modules/cirdan-deploys-orthanc.nix).
 {
   config,
   lib,
@@ -14,6 +15,7 @@ let
   # Machines aule deploys to, by the address in their deploy.targetHost.
   targets = {
     formenos = "49.12.12.164";
+    orthanc = "91.99.217.220";
   };
   hostKey = machine: lib.fileContents ../../vars/per-machine/${machine}/openssh/ssh.id_ed25519.pub/value;
 in
@@ -34,7 +36,11 @@ in
 
   programs.ssh.knownHosts =
     lib.mapAttrs (machine: address: {
-      hostNames = [ address ];
+      # orthanc's ssh is on 443 (sslh); known_hosts keys it with the port.
+      hostNames = [
+        address
+        "[${address}]:443"
+      ];
       publicKey = hostKey machine;
     }) targets
     // {
@@ -42,4 +48,10 @@ in
       # forwarded agent); GitHub's published key, as in ../../modules/flow.nix.
       "github.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
     };
+
+  # cirdan's agent deploys orthanc with `--build-host root@aule`
+  # (../../modules/cirdan-deploys-orthanc.nix): clan copies the derivations
+  # and uploaded inputs in and runs the copy to orthanc here, so it needs root.
+  # Root on aule reaches its signing key, which every machine trusts.
+  users.users.root.openssh.authorizedKeys.keyFiles = [ ../../keys/cirdan-agent-aule-deploy.pub ];
 }

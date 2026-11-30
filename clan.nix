@@ -221,6 +221,8 @@ in
           ./modules/links-worker.nix
           ./modules/updater-alerts.nix
           ./modules/cirdan-deploys-orthanc.nix
+          # The orthanc deploys' build host copies their closures in.
+          ./modules/aule-deploys.nix
 
           # inputs.colab.nixosModules.default
           # ./modules/colab.nix
@@ -300,6 +302,8 @@ in
           inputs.pushout.nixosModules.notes
           ./modules/pushout-notes.nix
           ./modules/updater-alerts.nix
+          # `nix-builder up` for the agent's orthanc deploys, built on aule.
+          ./modules/nix-builder-operator.nix
         ];
 
         environment.systemPackages = with pkgs; [

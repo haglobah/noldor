@@ -1,8 +1,9 @@
-# gondor's operator tools for aule, the nix-builds build machine
-# (clanServices/nix-builds): the `nix-builder` CLI behind the `builder-*`
-# recipes (status, down, snapshot refresh) and the ssh alias `aule` that
-# `clan machines update aule` uses. gondor does not build on aule; the
-# scheduler on orthanc starts it. See docs/nix-builder.md.
+# Operator tools for aule, the nix-builds build machine
+# (clanServices/nix-builds), on gondor and cirdan: the `nix-builder` CLI
+# behind the `builder-*` recipes (status, down, snapshot refresh) and the ssh
+# alias `aule` that `clan machines update aule` and `just deploy-orthanc`
+# (built on aule) use. Builds for the cache are the scheduler's on orthanc.
+# See docs/nix-builder.md.
 {
   config,
   lib,
