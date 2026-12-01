@@ -100,6 +100,35 @@ let
     '';
   };
 
+  # Native push to the Mail iOS shell (ht's ADR-008 step 2): the APNs auth
+  # key Humane Tools, Inc. made in the developer portal (Keys, Apple Push
+  # Notifications service). Its own generator, so it never touches
+  # CREDENTIALS_KEY. Prod only: the shell loads mail.humane.tools.
+  apns = {
+    files."mail_env" = { };
+    prompts."key-id" = {
+      type = "line";
+      description = "APNs auth key ID (the 10 characters in AuthKey_<id>.p8)";
+    };
+    prompts."team-id" = {
+      type = "line";
+      description = "Apple Developer team ID of Humane Tools, Inc.";
+    };
+    prompts."key" = {
+      type = "multiline";
+      description = "The APNs auth key: the whole AuthKey_<id>.p8 file";
+    };
+    runtimeInputs = [ pkgs.coreutils ];
+    # The engine takes the .p8 base64-encoded on one line (APNS_KEY).
+    script = ''
+      {
+        echo "APNS_KEY_ID=$(cat "$prompts/key-id")"
+        echo "APNS_TEAM_ID=$(cat "$prompts/team-id")"
+        echo "APNS_KEY=$(base64 -w0 "$prompts/key")"
+      } > "$out/mail_env"
+    '';
+  };
+
   common = {
     enable = true;
     frontend = mailPackages.mail-frontend;
@@ -125,6 +154,7 @@ in
     humane-mail-dev = bridge "https://dev.mail.humane.tools";
     humane-mail-google = googleOAuth;
     mail-links-bridge = linksBridge;
+    humane-mail-apns = apns;
   };
 
   clan.core.state.humane-mail = {
@@ -150,6 +180,7 @@ in
         googleEnv
         config.clan.core.vars.generators.humane-accounts-mail.files.mail_env.path
         config.clan.core.vars.generators.mail-links-bridge.files.mail_env.path
+        config.clan.core.vars.generators.humane-mail-apns.files.mail_env.path
       ];
       autoUpdate = common.autoUpdate // {
         strategy = "tag";
