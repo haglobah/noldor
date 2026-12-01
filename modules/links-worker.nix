@@ -5,6 +5,8 @@ let
   secrets = config.clan.core.vars.generators.links-worker;
 in
 {
+  imports = [ ./links-notable-bridge-secret.nix ];
+
   # The Instant token and Resend key come from their dashboards (Cloudflare
   # secrets can't be read back). Minted here: the Telegram webhook secret
   # (register it with setWebhook at cutover) and the web push VAPID pair,
@@ -67,6 +69,9 @@ in
       # "Sign in with humane.tools" (media-inbox's ADR-007): Links is the
       # provider's `links` client (./todo-home.nix, linksOrigins).
       ACCOUNTS_URL = "https://accounts.humane.tools";
+      # Readings: Notable's server on formenos, which the worker calls back
+      # with NOTABLE_BRIDGE_SECRET (below).
+      NOTABLE_URL = "https://notable.hagenlocher.me";
     };
     environmentFiles = [
       secrets.files."env".path
@@ -76,6 +81,9 @@ in
       # MAIL_BRIDGE_SECRET: prod Mail holds the same value as
       # LINKS_BRIDGE_TOKEN (./humane-mail.nix).
       config.clan.core.vars.generators.mail-links-bridge.files."links_env".path
+      # NOTABLE_BRIDGE_SECRET: Notable's server on formenos holds the same
+      # value as NOTABLE_LINKS_BRIDGE_SECRET (./links-notable-bridge-secret.nix).
+      config.clan.core.vars.generators.links-notable-bridge.files."links_env".path
     ];
   };
 }

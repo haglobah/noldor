@@ -25,7 +25,10 @@ let
   '';
 in
 {
-  imports = [ ./humane-accounts-notable-secret.nix ];
+  imports = [
+    ./humane-accounts-notable-secret.nix
+    ./links-notable-bridge-secret.nix
+  ];
 
   services.notable-server = {
     enable = true;
@@ -46,6 +49,15 @@ in
     # notableOrigins). The secret is shared with orthanc.
     accountsUrl = "https://accounts.humane.tools";
     environmentFile = config.clan.core.vars.generators.humane-accounts-notable.files.notable_env.path;
+    # Readings: the server and the Links worker on orthanc (./links-worker.nix)
+    # call each other with NOTABLE_LINKS_BRIDGE_SECRET; the worker holds the
+    # same value as NOTABLE_BRIDGE_SECRET (./links-notable-bridge-secret.nix).
+    # environmentFiles needs notable's module from its `readings` branch
+    # (web/nix/module.nix); bump the notable input once that is on main.
+    environmentFiles = [
+      config.clan.core.vars.generators.links-notable-bridge.files.notable_env.path
+    ];
+    environment.NOTABLE_LINKS_WORKER_URL = "https://worker.links.humane.tools";
     # Flow connects to the library through it (Flow's AGENTS.md "Notable"):
     # on cirdan, and on gondor's local server (./flow-gondor.nix, on
     # 127.0.0.1:8040 and using this Notable), which needs the plain-http
