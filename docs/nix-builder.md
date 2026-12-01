@@ -13,14 +13,15 @@ to build. It is role `builder` of the nix-builds clan service
   key (`nix-builds-builder-key`), from its post-build hook.
 - It **deletes itself** when idle (below).
 
-aule is also the **build host of orthanc's deploys** (`just deploy-orthanc`,
-from gondor or from cirdan's agent): `nix-builder up`, then `clan machines
-update orthanc --build-host root@aule --upload-inputs`. The deploying machine
-evaluates and uploads the flake inputs (aule can't read the private repos),
-aule builds and copies the closure to orthanc with its own nix-daemon-only key
-(`machines/aule/deploys.nix`, `modules/aule-deploys.nix`), and the deploying
-machine activates. Nothing of the closure lands in the deployer's store, which
-on cirdan filled the disk (~20 GB per deploy). cirdan's agent logs in to aule
+aule is also the **build host of the servers' deploys** (`just deploy-orthanc`
+from gondor or from cirdan's agent, `just deploy-formenos`): `nix-builder up`,
+then `clan machines update <machine> --build-host root@aule --upload-inputs`.
+The deploying machine evaluates and uploads the flake inputs (aule can't read
+the private repos), aule builds and copies the closure to the target with its
+own nix-daemon-only key (`machines/aule/deploys.nix`,
+`modules/aule-deploys.nix`), and the deploying machine activates. Nothing of
+the closure lands in the deployer's store, which on cirdan filled the disk
+(~20 GB per deploy). cirdan's agent logs in to aule
 as root with `keys/cirdan-agent-aule-deploy.pub` and starts it with the shared
 Hetzner token, like gondor (`modules/nix-builder-operator.nix`).
 

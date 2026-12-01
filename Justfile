@@ -1,10 +1,11 @@
 formenos:
     clan ssh formenos -c fish
 
-# Build on gondor, not on the 4GB VPS. Only the CLI flag gets special-cased
-# to a local build — inventory deploy.buildHost = "localhost" would ssh there.
+# Built on aule like orthanc (deploy-orthanc), which copies the closure to
+# formenos itself, so nothing of it lands in the deployer's store.
 deploy-formenos:
-    clan machines update formenos --build-host localhost
+    nix-builder up
+    clan machines update formenos --build-host root@aule --upload-inputs
 
 orthanc:
     clan ssh orthanc -c fish
