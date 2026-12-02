@@ -9,6 +9,7 @@ let
   dashboards = import ../modules/metrics/dashboards.nix { inherit pkgs lib; };
   expected = [
     "mail"
+    "notable"
     "overview"
     "todos"
   ];

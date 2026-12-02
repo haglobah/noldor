@@ -1498,11 +1498,11 @@
       },
       "locked": {
         "dir": "web",
-        "lastModified": 1796139244,
-        "narHash": "sha256-YPQM52VZxXECkQWjzHShmAhph0TY02Y6C+4oZpz9xyI=",
+        "lastModified": 1796226758,
+        "narHash": "sha256-q5ZH145/KkW0U0H80lMlYl2k0lYb9PpLSHaWOCrCtBc=",
         "ref": "main",
-        "rev": "31ebe67956d18a8250f9ffd9d1542413c3532498",
-        "revCount": 1742,
+        "rev": "d3ad8e15553ec22b07b81406d48be37478abf492",
+        "revCount": 1746,
         "type": "git",
         "url": "ssh://git@github.com/haglobah/notable.git"
       },

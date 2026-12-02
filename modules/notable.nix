@@ -34,6 +34,9 @@ in
     enable = true;
     # 3030 is todo-home's sync port elsewhere in the clan; keep them apart.
     port = 3040;
+    # Memory, docs in memory and sockets for the "notable" dashboard; scraped by
+    # VictoriaMetrics on this machine (./metrics.nix).
+    metricsPort = 3049;
     publicOrigin = "https://${domain}";
     # Behind Caddy every request comes from 127.0.0.1; the login rate limit
     # needs the client address from X-Forwarded-For.

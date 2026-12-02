@@ -71,7 +71,22 @@ in
         (scrape "vmalert" ports.vmalert)
         (scrape "alertmanager" ports.alertmanager)
         (scrape "gatus" ports.gatus)
-      ];
+      ]
+      # The Notable server (./notable.nix), labelled as the shippers label the apps on
+      # other machines (./metrics-shipper.nix), so the overview's app panels include it.
+      ++ lib.optional (config.services.notable-server.metricsPort or null != null) {
+        job_name = "notable";
+        static_configs = [
+          {
+            targets = [ (local config.services.notable-server.metricsPort) ];
+            labels = {
+              app = "notable";
+              instance = "prod";
+            };
+          }
+        ];
+        relabel_configs = [ machineLabel ];
+      };
     };
   };
 

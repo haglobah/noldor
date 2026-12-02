@@ -25,7 +25,7 @@ let
     // extra;
   row = title: panels: { inherit title panels; };
 
-  apps = ''job=~"todos|mail"'';
+  apps = ''job=~"todos|mail|notable"'';
   vhosts = ''machine="orthanc", host=~"(dev\\.)?(todos|mail)\\.humane\\.tools"'';
   requests =
     extra: "sum by (host) (rate(caddy_http_request_duration_seconds_count{${vhosts}${extra}}[5m]))";
@@ -91,6 +91,23 @@ let
         (panel "Event loop lag p99" ''nodejs_eventloop_lag_p99_seconds{job="todos"}'' (
           perInstance // { unit = "s"; }
         ))
+      ])
+    ];
+
+    notable.rows = [
+      (row "Memory" [
+        (panel "RSS" ''process_resident_memory_bytes{job="notable"}'' (perInstance // bytes))
+        (panel "JS heap used" ''nodejs_heap_size_used_bytes{job="notable"}'' (perInstance // bytes))
+        (panel "Outside the heap (WASM)" ''nodejs_external_memory_bytes{job="notable"}'' (
+          perInstance // bytes
+        ))
+      ])
+      (row "Docs and sync" [
+        (panel "Docs in memory" ''notable_docs_loaded{job="notable"}'' perInstance)
+        (panel "Docs unloaded (1h)" ''increase(notable_docs_unloaded_total{job="notable"}[1h])''
+          perInstance
+        )
+        (panel "Open sockets" ''notable_sync_sockets{job="notable"}'' perInstance)
       ])
     ];
 
