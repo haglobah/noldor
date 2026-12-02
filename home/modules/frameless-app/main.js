@@ -4,7 +4,9 @@
 // own profile (cookies, IndexedDB, its service worker) and one window: opened
 // again, the window comes forward. Links off the site open in the default
 // browser. Reload, devtools and zoom keep their usual keys; every other key is
-// the page's.
+// the page's. A download (the page's or one of its frames') goes straight to
+// the Downloads folder, as in Chrome, and a notification says so; a click on
+// it shows the file. Electron's own way, a save dialog, never showed.
 //
 // Sign-in at humane.tools accounts happens in the system browser (ht's
 // ADR-010): the window never shows the provider's authorize page, it opens
@@ -13,7 +15,7 @@
 // humane-desktop://open?url=<the site's callback>: the system starts
 // frameless-app with it, and the site's window loads the callback, where its
 // pending sign-in waits.
-const { app, BrowserWindow, Menu, session, shell } = require("electron")
+const { app, BrowserWindow, Menu, Notification, session, shell } = require("electron")
 const fs = require("node:fs")
 const path = require("node:path")
 
@@ -60,6 +62,32 @@ const isAuthorize = (u) => {
     return false
   }
 }
+// Where a download goes: Downloads/<name>, or <name> (1), (2), … beside a file of that name.
+const savePathFor = (name) => {
+  const dir = app.getPath("downloads")
+  const { name: stem, ext } = path.parse(path.basename(name) || "download")
+  for (let n = 0; ; n++) {
+    const candidate = path.join(dir, n === 0 ? stem + ext : `${stem} (${n})${ext}`)
+    if (!fs.existsSync(candidate)) return candidate
+  }
+}
+const saveDownloads = (ses) =>
+  ses.on("will-download", (_event, item) => {
+    const file = savePathFor(item.getFilename())
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    item.setSavePath(file)
+    item.once("done", (_e, state) => {
+      if (!Notification.isSupported()) return
+      const note = new Notification(
+        state === "completed"
+          ? { title: "Downloaded", body: `${path.basename(file)} is in ${path.dirname(file)}` }
+          : { title: "Download failed", body: `${path.basename(file)}: ${state}` },
+      )
+      if (state === "completed") note.on("click", () => shell.showItemInFolder(file))
+      note.show()
+    })
+  })
+
 const signInInBrowser = (authorize) =>
   shell.openExternal(`${ACCOUNTS}/desktop?${new URLSearchParams({ scheme: SCHEME, continue: authorize })}`)
 
@@ -80,6 +108,7 @@ else {
     // The microphone (dictation), notifications, the clipboard: the site's own pages may.
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, done, details) => done(own(details.requestingUrl)))
     session.defaultSession.setPermissionCheckHandler((_wc, _perm, origin) => own(origin))
+    saveDownloads(session.defaultSession)
     win = new BrowserWindow({
       width: 1600,
       height: 1000,
