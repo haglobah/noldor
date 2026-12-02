@@ -1,5 +1,5 @@
 # VM test of modules/metrics.nix and modules/metrics-shipper.nix: the
-# ingest endpoint only accepts authenticated writes, data lands in
+# ingest endpoint only accepts authenticated writes and reader queries, data lands in
 # VictoriaMetrics and VictoriaLogs, vmui serves the dashboards and every
 # panel query runs, Alertmanager gets the ntfy topic substituted, and a
 # second machine ships its metrics and journal end to end.
@@ -58,6 +58,10 @@ pkgs.testers.runNixOSTest {
       "test-secrets/metrics-ingest/caddy_env".text = ''
         METRICS_INGEST_HASH=$2a$14$m6v3zvQJ1zPjda8b4qCgwO1ocwrNsSxeOd8zKYx03/E99Zjrr.dQi
       '';
+      # bcrypt of "readerpw"
+      "test-secrets/metrics-read/caddy_env".text = ''
+        METRICS_READ_HASH=$2a$14$sySscYJjWsjixs3jhyZTnOrzdoPAE1fEJKbFwhwzNbxbDHtPS16Aa
+      '';
       "test-secrets/gatus/env_file".text = "NTFY_TOPIC=testtopic\n";
     };
     environment.systemPackages = [
@@ -104,10 +108,20 @@ pkgs.testers.runNixOSTest {
         code = formenos.succeed(f"{curl} -u ingest:wrong -X POST {ingest}/api/v1/write --data-binary x")
         assert code == "401", f"wrong password: {code}"
 
-    with subtest("query APIs and UIs are not exposed"):
-        for path in ["/api/v1/query?query=up", "/vmui", "/select/logsql/query?query=*", "/"]:
-            code = formenos.succeed(f"{curl} -u ingest:testpw '{ingest}{path}'")
-            assert code == "404", f"{path}: {code}"
+    with subtest("UIs, logs and export are not exposed"):
+        for path in ["/vmui", "/select/logsql/query?query=*", "/api/v1/export?match[]=up", "/"]:
+            for user in ["ingest:testpw", "reader:readerpw"]:
+                code = formenos.succeed(f"{curl} -u {user} '{ingest}{path}'")
+                assert code == "404", f"{path} as {user}: {code}"
+
+    with subtest("the metrics query API takes the reader credential only"):
+        for user in ["ingest:testpw", "reader:wrong"]:
+            code = formenos.succeed(f"{curl} -u {user} '{ingest}/api/v1/query?query=up'")
+            assert code == "401", f"query as {user}: {code}"
+        code = formenos.succeed(f"{curl} -u reader:readerpw '{ingest}/api/v1/query?query=up'")
+        assert code == "200", f"query as reader: {code}"
+        code = formenos.succeed(f"{curl} -u reader:readerpw -X POST {ingest}/api/v1/write --data-binary x")
+        assert code == "401", f"reader writing: {code}"
 
     with subtest("authenticated log write lands in VictoriaLogs"):
         formenos.succeed(

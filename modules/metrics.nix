@@ -50,7 +50,10 @@ let
   };
 in
 {
-  imports = [ ./metrics-ingest-secret.nix ];
+  imports = [
+    ./metrics-ingest-secret.nix
+    ./metrics-read-secret.nix
+  ];
 
   services.victoriametrics = {
     enable = true;
@@ -181,13 +184,26 @@ in
     };
   };
 
-  # Ingest for other machines. Only the write paths are reachable; the
-  # UIs and query APIs stay on localhost.
+  # Ingest for other machines, and reading metrics for Flow's resource
+  # monitor (./flow-metrics.nix). Only the write paths and the metrics query
+  # API are reachable, each with its own credential; the UIs, logs, export
+  # and admin paths stay on localhost.
   services.caddy.environmentFile =
     config.clan.core.vars.generators.metrics-ingest.files.caddy_env.path;
+  # Beside the ingest hash (the module's list of one).
+  systemd.services.caddy.serviceConfig.EnvironmentFile = [
+    config.clan.core.vars.generators.metrics-read.files.caddy_env.path
+  ];
   services.caddy.virtualHosts.${ingestHost}.extraConfig = ''
     @write path /api/v1/write
     @logs path /insert/journald/* /insert/jsonline /insert/loki/api/v1/push
+    @query path /api/v1/query /api/v1/query_range
+    handle @query {
+      basic_auth {
+        reader {$METRICS_READ_HASH}
+      }
+      reverse_proxy ${local ports.victoriametrics}
+    }
     handle @write {
       basic_auth {
         ingest {$METRICS_INGEST_HASH}

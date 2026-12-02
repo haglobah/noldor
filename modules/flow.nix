@@ -90,6 +90,7 @@ in
 
   imports = [
     ./flow-notes-peer.nix
+    ./flow-metrics.nix
     ./snouty.nix
     # The second app on this core's checkout (hotlustre's ADR-003).
     ./review.nix
