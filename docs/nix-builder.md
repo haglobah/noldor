@@ -21,7 +21,9 @@ the private repos), aule builds and copies the closure to the target with its
 own nix-daemon-only key (`machines/aule/deploys.nix`,
 `modules/aule-deploys.nix`), and the deploying machine activates. Nothing of
 the closure lands in the deployer's store, which on cirdan filled the disk
-(~20 GB per deploy). cirdan's agent logs in to aule
+(~20 GB per deploy). The recipes deploy `main` as committed, from a
+worktree of it, in the background: they return once aule is up, and
+`just deploy-log <machine>` follows the deploy. cirdan's agent logs in to aule
 as root with `keys/cirdan-agent-aule-deploy.pub` and starts it with the shared
 Hetzner token, like gondor (`modules/nix-builder-operator.nix`).
 

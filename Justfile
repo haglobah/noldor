@@ -3,9 +3,7 @@ formenos:
 
 # Built on aule like orthanc (deploy-orthanc), which copies the closure to
 # formenos itself, so nothing of it lands in the deployer's store.
-deploy-formenos:
-    nix-builder up
-    clan machines update formenos --build-host root@aule --upload-inputs
+deploy-formenos: (deploy-detached "formenos")
 
 orthanc:
     clan ssh orthanc -c fish
@@ -14,9 +12,47 @@ orthanc:
 # orthanc itself (machines/aule/deploys.nix), so a deploy from cirdan leaves
 # nothing in cirdan's small store. --upload-inputs: aule can't read the
 # private inputs. aule deletes itself when idle.
-deploy-orthanc:
+deploy-orthanc: (deploy-detached "orthanc")
+
+# Deploys main as committed (not the working tree) from a worktree of it,
+# in the background: the recipe returns once aule is up and the deploy has
+# started. A second deploy of the same machine waits for the first. The
+# worktree is removed afterwards unless the deploy failed or left changes
+# in it (generated vars): then the log names it, so they can be kept.
+[private]
+deploy-detached machine:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    state=${XDG_STATE_HOME:-$HOME/.local/state}/noldor-deploy
+    mkdir -p "$state"
+    log=$state/{{machine}}.log
+    rev=$(git rev-parse --short main)
     nix-builder up
-    clan machines update orthanc --build-host root@aule --upload-inputs
+    tree=$(mktemp -d -t noldor-deploy-{{machine}}-XXXXXX)
+    git worktree add --quiet --detach "$tree" "$rev"
+    repo=$PWD
+    setsid nohup bash -c '
+      machine=$1 tree=$2 repo=$3 rev=$4 lock=$5
+      exec 9>"$lock"
+      flock 9
+      echo "$(date -Is) deploying $machine at main $rev"
+      if (cd "$tree" && clan machines update "$machine" --build-host root@aule --upload-inputs); then
+        status=done
+      else
+        status=FAILED
+      fi
+      if [ "$status" = done ] && [ -z "$(git -C "$tree" status --porcelain)" ]; then
+        git -C "$repo" worktree remove "$tree"
+      else
+        echo "kept the worktree $tree (remove: git worktree remove --force $tree)"
+      fi
+      echo "$(date -Is) $status: $machine at main $rev"
+    ' deploy {{machine}} "$tree" "$repo" "$rev" "$state/{{machine}}.lock" >>"$log" 2>&1 </dev/null &
+    echo "aule started, rebuilding {{machine}} at main $rev (log: just deploy-log {{machine}})"
+
+# Follow the background deploys of a machine.
+deploy-log machine:
+    tail -n 40 -f ${XDG_STATE_HOME:-$HOME/.local/state}/noldor-deploy/{{machine}}.log
 
 storage-box:
     ssh -p 23 u366465@u366465.your-storagebox.de
