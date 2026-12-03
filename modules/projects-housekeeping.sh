@@ -9,15 +9,20 @@
 #   uncommitted changes       committed on its branch ("WIP: …"; a detached
 #                             HEAD gets the branch kept/<worktree>)
 #   commits on no remote      stay on that branch: branches are never deleted
-#   ignored files of its own  must be in Flow's keep of one of its dev servers
-#                             ($KEPT/<server>/files.tar.gz, as they are now);
-#                             else the worktree stays, without its
-#                             regenerable outputs
+#   ignored files of its own  (.env.local, a preview's data; not what a build
+#                             or an install makes again) saved to
+#                             $KEPT/<worktree>/files.tar.gz, with info.json
+#                             saying where it was; unpack it into the
+#                             worktree made again
+# Only more than $max_kept_mb MB of such files, or of untracked ones, keep a
+# stale worktree, without its regenerable outputs.
 #
 # Usage: projects-housekeeping [--dry-run]
 # Environment: PROJECTS (default ~/projects), STALE_DAYS (default 3),
-# SERVERS_JSON (hotlustre's preview/servers.json, optional; its run/ and
-# kept/ are beside it).
+# SERVERS_JSON (hotlustre's preview/servers.json, optional; its run/ is beside
+# it), KEPT (default: kept-worktrees beside servers.json, else
+# ~/.local/state/projects-housekeeping/kept), KEEP_DAYS (default 90: a
+# worktree's files are kept that long).
 
 dry=
 [ "${1:-}" = --dry-run ] && dry=1
@@ -25,13 +30,16 @@ projects=${PROJECTS:-$HOME/projects}
 days=${STALE_DAYS:-3}
 servers=${SERVERS_JSON:-}
 preview=${servers:+$(dirname "$servers")}
+kept=${KEPT:-${preview:+$preview/kept-worktrees}}
+kept=${kept:-${XDG_STATE_HOME:-$HOME/.local/state}/projects-housekeeping/kept}
+keep_days=${KEEP_DAYS:-90}
 # Untracked files are committed with the rest up to this size; more is no leftover work (a dump, a video).
 max_untracked=$((50 * 1024 * 1024))
+# Ignored files of its own are saved up to this size.
+max_kept_mb=200
 
 # Ignored paths (by any of their components) that a build or an install makes
-# again. Every other ignored file must be identical to the main checkout's
-# copy (.env.local, copied in when the worktree was made) for the worktree
-# to go; otherwise it is kept and only these are deleted.
+# again: never saved, and deleted from the stale worktrees that stay.
 regenerable='^(node_modules|dist|dev-dist|build|_build|\.astro|\.next|\.vercel|\.svelte-kit|\.turbo|\.cache|\.parcel-cache|\.vite|\.direnv|\.ruff_cache|\.mypy_cache|\.pytest_cache|__pycache__|coverage|test-results|playwright-report|\.test-data.*|\.tmp|tsconfig\.tsbuildinfo|next-env\.d\.ts)$'
 
 # A path one of whose components is a regenerable output (a cache's own files are listed one by one).
@@ -93,29 +101,24 @@ drop_server_entries() {
   mv "$tmp" "$servers"
 }
 
-# Whether Flow's keep of one of its dev servers has the worktree's ($1) own
-# files (the rest: paths in it) as they are now: all of them in its
-# files.tar.gz, none changed since that was made.
-keep_has() {
-  local wt=$1 f at ref list path ok
-  shift
-  [ -n "$preview" ] || return 1
-  for f in "$preview"/kept/*/server.json; do
-    [ -f "$f" ] && [ -f "$(dirname "$f")/files.tar.gz" ] || continue
-    at=$(jq -r --arg t "$wt" 'select(.files.top == $t and (.files.skipped | length) == 0) | .files.at' "$f" 2>/dev/null) || continue
-    [ -n "$at" ] || continue
-    ref=$(mktemp)
-    touch -d "@$((at / 1000))" "$ref"
-    list=$(tar -tzf "$(dirname "$f")/files.tar.gz" 2>/dev/null || true)
-    ok=1
-    for path in "$@"; do
-      printf '%s\n' "$list" | grep -qxF -e "$path" -e "$path/" || ok=
-      [ -z "$(find "$wt/$path" -newer "$ref" -print -quit 2>/dev/null)" ] || ok=
-    done
-    rm -f "$ref"
-    [ -z "$ok" ] || return 0
-  done
-  return 1
+# Saves the worktree's ($1, named $2, of the main checkout $3) own ignored
+# files (the rest: paths in it) to $kept/<name>/, with where it was.
+save_files() {
+  local wt=$1 name=$2 main=$3 into
+  shift 3
+  into=$kept/$name
+  if [ -n "$dry" ]; then
+    echo "  would: save its ignored files to $into/files.tar.gz ($*)"
+    return 0
+  fi
+  mkdir -p "$into" || return 1
+  # tar exits 1 for a file that changed as it was read (a log): saved even so.
+  printf '%s\0' "$@" | tar -czf "$into/files.tar.gz.tmp" -C "$wt" --null -T - 2>/dev/null || [ $? = 1 ] || return 1
+  mv "$into/files.tar.gz.tmp" "$into/files.tar.gz"
+  jq -n --arg top "$wt" --arg repo "$main" --arg branch "$(git -C "$wt" branch --show-current)" \
+    --arg head "$(git -C "$wt" rev-parse HEAD 2>/dev/null || true)" --argjson at "$(date +%s%3N)" \
+    '{top: $top, repo: $repo, branch: $branch, head: $head, at: $at, files: $ARGS.positional}' --args "$@" >"$into/info.json"
+  echo "  its ignored files are in $into/files.tar.gz"
 }
 
 # Puts what only the worktree ($1, named $2) has of its work on a branch:
@@ -144,7 +147,7 @@ save_work() {
 }
 
 removed=0
-kept=()
+stale=()
 mains=()
 for wt in "$projects"/*; do
   # Linked worktrees only: their .git is a file. Main clones are never touched.
@@ -167,32 +170,36 @@ for wt in "$projects"/*; do
   fi
 
   regen=()
-  unique=()
+  own=()
   while IFS= read -r -d '' entry; do
     [ "${entry:0:2}" = "!!" ] || continue
     path=${entry:3}
     path=${path%/}
     if is_regenerable "$path"; then
       regen+=("$path")
-    elif ! diff -rq "$wt/$path" "$main/$path" >/dev/null 2>&1; then
-      unique+=("$path")
+    else
+      own+=("$path")
     fi
   done < <(git -C "$wt" status --porcelain=v1 -z --ignored=matching --untracked-files=normal 2>/dev/null)
-  if [ ${#unique[@]} -gt 0 ] && ! keep_has "$wt" "${unique[@]}"; then
-    reasons+=("ignored files of its own, in no keep of Flow's: ${unique[*]}")
+  if [ ${#own[@]} -gt 0 ]; then
+    own_mb=$(cd "$wt" && du -cm -- "${own[@]}" 2>/dev/null | tail -n1 | cut -f1)
+    [ "${own_mb:-0}" -le "$max_kept_mb" ] || reasons+=("ignored files of its own of $own_mb MB: not saved for it (${own[*]})")
   fi
 
   if [ ${#reasons[@]} = 0 ]; then
     echo "remove $name"
-    if save_work "$wt" "$name" "$dirty"; then
+    if ! save_work "$wt" "$name" "$dirty"; then
+      reasons+=("its uncommitted changes could not be committed")
+    elif [ ${#own[@]} -gt 0 ] && ! save_files "$wt" "$name" "$main" "${own[@]}"; then
+      reasons+=("its ignored files could not be saved to $kept")
+    else
       drop_server_entries "$wt"
       run git -C "$main" worktree remove --force "$wt"
       removed=$((removed + 1))
       continue
     fi
-    reasons+=("its uncommitted changes could not be committed")
   fi
-  kept+=("$name ($(IFS=';'; echo "${reasons[*]}"))")
+  stale+=("$name ($(IFS=';'; echo "${reasons[*]}"))")
   if [ ${#regen[@]} -gt 0 ]; then
     echo "strip $name: ${regen[*]}"
     for path in "${regen[@]}"; do run rm -rf "${wt:?}/$path"; done
@@ -205,5 +212,13 @@ if [ ${#mains[@]} -gt 0 ]; then
   done
 fi
 
-echo "$removed worktrees removed, ${#kept[@]} stale ones kept:"
-for k in "${kept[@]}"; do echo "  $k"; done
+# The files of worktrees gone for $keep_days days.
+if [ -d "$kept" ]; then
+  while IFS= read -r -d '' old; do
+    echo "forget $(basename "$old")'s files (removed over $keep_days days ago)"
+    run rm -rf "$old"
+  done < <(find "$kept" -mindepth 1 -maxdepth 1 -type d -mtime "+$keep_days" -print0)
+fi
+
+echo "$removed worktrees removed, ${#stale[@]} stale ones kept:"
+for k in "${stale[@]}"; do echo "  $k"; done

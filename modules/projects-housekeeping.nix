@@ -14,12 +14,13 @@
 #   HEAD with commits of its own gets the branch kept/<worktree>). Branches
 #   are never deleted here, so every commit stays, pushed or not. Flow makes
 #   the worktree again from that branch when its preview's tab is reloaded
-#   (hotlustre server/dev-server-keep.ts);
+#   (hotlustre server/dev-server-keep.ts). Its ignored files that no build
+#   makes again (.env.local, a preview's data) are saved first, to
+#   preview/kept-worktrees/<worktree>/files.tar.gz beside Flow's own keeps,
+#   for 90 days: Flow unpacks them into the worktree it makes again;
 # - kept, minus its regenerable outputs (`bun install` brings them back),
-#   only when it has ignored files of its own (not regenerable, not the main
-#   checkout's copy) that are not in Flow's keep of one of its dev servers
-#   (preview/kept/<server>/files.tar.gz), or more than 50 MB of untracked
-#   files; listed with its reasons in the unit's log.
+#   only for more than 200 MB of such files or 50 MB of untracked ones;
+#   listed with its reasons in the unit's log.
 # Try it: `projects-housekeeping --dry-run`; the log:
 # `journalctl -u projects-housekeeping`.
 #
@@ -38,8 +39,9 @@ let
       jq
       coreutils
       findutils
-      diffutils
       gnugrep
+      gnutar
+      gzip
     ];
     text = builtins.readFile ./projects-housekeeping.sh;
   };
