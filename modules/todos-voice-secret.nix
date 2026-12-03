@@ -10,8 +10,10 @@
     files = {
       # For todo-home-prod's envFiles.
       "todo_env" = { };
-      # For the worker, which runs as beat.
-      "worker_env".owner = "beat";
+      # For the worker on cirdan. Owned by root (systemd reads an
+      # EnvironmentFile before it drops to the unit's user): the file reaches
+      # orthanc too, which has no user beat to own it.
+      "worker_env" = { };
     };
     runtimeInputs = [ pkgs.openssl ];
     script = ''
