@@ -15,15 +15,6 @@ in
     home.packages = [ emacsWithPackages ];
 
     home.file = {
-      ".config/autostart/emacs-mycelium.desktop".text = ''
-        [Desktop Entry]
-        Type=Application
-        Name=Emacs Mycelium
-        Comment=Start a separate Emacs instance sporting mycelium (and other docs stuff)
-        Exec=${emacsWithPackages}/bin/emacs --name "mycelium"
-        X-GNOME-Autostart-enabled=true
-        OnlyShowIn=GNOME;
-      '';
       ".config/autostart/emacs.desktop".source = "${emacsWithPackages}/share/applications/emacs.desktop";
     };
 

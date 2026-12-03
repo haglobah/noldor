@@ -1,4 +1,6 @@
 {
+  config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -14,16 +16,6 @@
       X-GNOME-Autostart-enabled=true
       OnlyShowIn=GNOME;
     '';
-    ".config/autostart/todos-humane-tools.desktop".text = ''
-      [Desktop Entry]
-      Type=Application
-      Name=todos.humane.tools
-      Comment=Start todos.humane.tools in its frameless window
-      Exec=frameless-app https://todos.humane.tools --frameless-background=f4f4f5
-      X-GNOME-Autostart-enabled=true
-      OnlyShowIn=GNOME;
-    '';
-
     ".config/autostart/linphone.desktop".source = "${
       inputs.nixpkgs-24-11.legacyPackages."x86_64-linux".linphone
     }/share/applications/linphone.desktop";
@@ -34,5 +26,20 @@
       "${pkgs.chromium}/share/applications/chromium-browser.desktop";
     # ".config/autostart/obsidian.desktop".source =
     # "${pkgs.obsidian}/share/applications/obsidian.desktop";
-  };
+  }
+  # Every humane.tools site in its frameless window (browsers.nix).
+  // lib.mapAttrs' (
+    host: site:
+    lib.nameValuePair ".config/autostart/${lib.replaceStrings [ "." ] [ "-" ] host}.desktop" {
+      text = ''
+        [Desktop Entry]
+        Type=Application
+        Name=${site.title}
+        Comment=Start ${host} in its frameless window
+        Exec=${site.command}
+        X-GNOME-Autostart-enabled=true
+        OnlyShowIn=GNOME;
+      '';
+    }
+  ) config.framelessApps;
 }
