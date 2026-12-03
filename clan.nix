@@ -304,6 +304,8 @@ in
           ./modules/updater-alerts.nix
           # `nix-builder up` for the agent's orthanc deploys, built on aule.
           ./modules/nix-builder-operator.nix
+          # Todos' voice notes: transcripts and titles (ht FDR-006).
+          ./modules/todos-voice-worker.nix
         ];
 
         environment.systemPackages = with pkgs; [

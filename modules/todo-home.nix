@@ -26,7 +26,11 @@ let
   ];
 in
 {
-  imports = [ ./humane-accounts.nix ];
+  imports = [
+    ./humane-accounts.nix
+    # Voice notes' worker token (ht FDR-006); the worker runs on cirdan.
+    ./todos-voice-secret.nix
+  ];
 
   clan.core.vars.generators = {
     todo-home-better-auth = {
@@ -73,6 +77,11 @@ in
 
   };
 
+  # Who may record voice notes in prod Todos (ht FDR-006): Beat's account
+  # (hagenlob@posteo.de), by its id. The work is done on cirdan
+  # (./todos-voice-worker.nix).
+  systemd.services.todo-home-prod.environment.VOICE_NOTES_USERS = "tzt7lUIH6N05pj8Q9lWZj5wMlAQWWksa";
+
   # Preserve the current test-mode behavior explicitly. Switch production only
   # together with matching live credentials and HT's public product configuration.
   systemd.services.todo-home-prod.environment.CREEM_TEST_MODE = lib.mkDefault "true";
@@ -89,7 +98,13 @@ in
     domain = "todos.humane.tools";
     frontend = inputs.ht.packages.x86_64-linux.frontend-deploy;
     backend = inputs.ht.packages.x86_64-linux.backend;
-    envFiles = envFiles ++ [ (mailBridgeEnv "prod") ] ++ accountsEnv;
+    envFiles =
+      envFiles
+      ++ [
+        (mailBridgeEnv "prod")
+        config.clan.core.vars.generators.todos-voice.files.todo_env.path
+      ]
+      ++ accountsEnv;
     # humane.tools accounts as an OIDC provider (ht's docs/adr/ADR-005, stage
     # 2): sign-in moves to accounts.humane.tools (DNS: A record to orthanc,
     # DNS-only). Todos, Mail, Notable and Links are its clients. The shared cookie
