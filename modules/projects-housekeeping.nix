@@ -4,15 +4,22 @@
 # removed them. On 2026-11-19 ~70 miri worktrees (34 GB) and 17 GB in /tmp
 # filled the disk, and hotlustre's version server died on ENOSPC mid-turn.
 #
-# The rule: a worktree is disposable once its work is on GitHub. Daily, a
-# linked worktree of ~/projects (never a main clone) that no process runs
-# in and that nobody touched for 3 days (no file outside node_modules, no
-# commit or checkout) is
-# - removed, with its entries in hotlustre's preview/servers.json, when it
-#   is clean, every commit is on a remote, and each ignored file is either
-#   regenerable (node_modules, dist, .astro …) or the main checkout's copy;
-# - else kept, minus its regenerable outputs (`bun install` brings them back),
-#   and listed with its reasons in the unit's log.
+# The rule (the owner's, 2026-12-03): a worktree is disposable once nobody
+# visited it for 3 days, because nothing is lost with it. Daily, a linked
+# worktree of ~/projects (never a main clone) that no process runs in, that
+# nobody touched for 3 days (no file outside node_modules, no commit or
+# checkout) and whose preview in Flow nobody looked at for as long is
+# - removed, with its entries in hotlustre's preview/servers.json, after its
+#   uncommitted changes are committed on its branch ("WIP: …"; a detached
+#   HEAD with commits of its own gets the branch kept/<worktree>). Branches
+#   are never deleted here, so every commit stays, pushed or not. Flow makes
+#   the worktree again from that branch when its preview's tab is reloaded
+#   (hotlustre server/dev-server-keep.ts);
+# - kept, minus its regenerable outputs (`bun install` brings them back),
+#   only when it has ignored files of its own (not regenerable, not the main
+#   checkout's copy) that are not in Flow's keep of one of its dev servers
+#   (preview/kept/<server>/files.tar.gz), or more than 50 MB of untracked
+#   files; listed with its reasons in the unit's log.
 # Try it: `projects-housekeeping --dry-run`; the log:
 # `journalctl -u projects-housekeeping`.
 #
@@ -41,7 +48,7 @@ in
   environment.systemPackages = [ housekeeping ];
 
   systemd.services.projects-housekeeping = {
-    description = "Remove the worktrees in ~/projects whose work is on GitHub";
+    description = "Remove the worktrees in ~/projects nobody visited for 3 days, their work kept on its branch";
     environment = {
       HOME = "/home/beat";
       STALE_DAYS = "3";
