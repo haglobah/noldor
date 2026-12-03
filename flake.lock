@@ -264,7 +264,7 @@
     "claude-code-bin": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-s82NQ3vbg8gEPnY8Owrkdt/rGyaNIiIB521LBwU9l4o=",
+        "narHash": "sha256-QYpw6mr32kiMA3ZL7EDmJmKnURSWOC6RD9jgRzUDPcs=",
         "type": "tarball",
         "url": "https://github.com/anthropics/claude-code/releases/latest/download/claude-linux-x64.tar.gz"
       },
@@ -276,7 +276,7 @@
     "claude-code-version": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-+9cYyxZS5hEYZXEOHon+XNLLA64R3Vh1GBtG1YoHwp8=",
+        "narHash": "sha256-yDKZTggOY49aamklH4wlzs7UycuIFXXWqQIqeqoS5u4=",
         "type": "file",
         "url": "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/latest"
       },
