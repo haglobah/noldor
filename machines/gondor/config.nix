@@ -285,6 +285,12 @@
   # Tailscale
   services.tailscale = {
     enable = true;
+    # Tailscale's own firewall chain drops anything from 100.64.0.0/10 that
+    # doesn't arrive on tailscale0. Captive portals and carrier NAT use that
+    # range too (WIFIonICE's login page is 100.64.1.2), so their replies were
+    # dropped and the login never loaded. nodivert keeps Tailscale from hooking
+    # its chains into INPUT/FORWARD; the NixOS firewall alone decides inbound.
+    extraSetFlags = [ "--netfilter-mode=nodivert" ];
   };
 
   environment.gnome.excludePackages = with pkgs; [
