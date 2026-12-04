@@ -323,6 +323,26 @@ in
           memoryPercent = 50;
         };
 
+        # Once zram is full the box thrashes instead of OOM-killing: on
+        # 2026-11-09 and 2026-12-04 hotlustre's dev servers and jobs
+        # (user@1000, outside hotlustre.service's MemoryHigh) filled RAM and
+        # swap, and sslh, sshd and caddy starved until a hard reset; the
+        # kernel never killed anything. earlyoom acts when both available
+        # RAM and free swap run low. On 2026-12-04 that was 15:51Z (15% RAM,
+        # ~0 swap); at 15:50 it was still 23% and 7%. It kills the highest
+        # oom_score, so user@1000's units (OOMScoreAdjust=100) go first;
+        # what keeps the box reachable is never a candidate. Its kills are
+        # its own, not the kernel's: HostOomKill does not see them, the
+        # journal does ("earlyoom" unit).
+        services.earlyoom.enable = true;
+        # Not extraArgs: the module shell-quotes them, but the unit expands
+        # $EARLYOOM_ARGS by splitting on whitespace only, so the quotes would
+        # reach the regex and it would match nothing.
+        systemd.services.earlyoom.environment.EARLYOOM_ARGS = lib.mkForce (
+          "-m 20 -s 10 -r 3600 --avoid "
+          + "^(sslh|sslh-fork|sshd|sshd-session|caddy|systemd|systemd-journal|systemd-logind|nix-daemon|tailscaled)$"
+        );
+
         networking.firewall.allowedTCPPorts = [
           80
           443
