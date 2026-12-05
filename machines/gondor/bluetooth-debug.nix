@@ -1,10 +1,10 @@
 # Records what happens when the EarFun Air Pro 4 stop playing.
 #
-# Since their first day (2026-10-14) the earbuds now and then connect but
-# never play: the first AVDTP START after connecting gets no answer,
-# bluetoothd keeps that Acquire pending, and every later Acquire fails with
-# org.bluez.Error.NotAuthorized until the earbuds reconnect. The journal at
-# default levels only shows that aftermath, not why START went unanswered.
+# On Dec 3–4, 2026, three earbud-initiated aptX setups on Gondor stopped at
+# AVDTP CONFIGURED. BlueZ received SET_CONFIGURATION but never saw OPEN.
+# WirePlumber's Acquire then waited for the stream to open. Later retries
+# could report NotAuthorized. Reconnecting from Gondor opened the stream
+# and playback worked with the same codec.
 #
 # This keeps a rotating HCI trace (every packet between the laptop and the
 # radio) and turns on debug logging for the A2DP paths of bluetoothd and

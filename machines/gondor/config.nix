@@ -96,6 +96,64 @@
 
   # Bluetooth
   hardware.bluetooth.enable = true;
+  # BlueZ 5.87 drops all cached A2DP endpoints when the EarFun reconnects.
+  hardware.bluetooth.package = lib.mkIf (pkgs.bluez.version == "5.87") (
+    pkgs.bluez.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [
+        (pkgs.fetchurl {
+          url = "https://github.com/bluez/bluez/commit/b7d71e5067856b0daf2f1f73b3fc95483236610e.patch";
+          hash = "sha256-xwiE0vJLVuXJL9o0PMkGPzPp/ugQWEStkpB0mfYjeYA=";
+        })
+      ];
+    })
+  );
+  # Apply a changed bluetoothd on switch, including the cache fix above.
+  systemd.services.bluetooth.restartIfChanged = lib.mkForce true;
+
+  systemd.user.services.earfun-recover = {
+    description = "Reconnect the EarFun Air Pro 4 when a playback request stalls";
+    wantedBy = [ "default.target" ];
+    path = [ pkgs.systemd config.hardware.bluetooth.package pkgs.coreutils ];
+    serviceConfig = {
+      Restart = "always";
+      RestartSec = 3;
+    };
+    script = ''
+      address=70:5A:6F:6C:AB:91
+      device=/org/bluez/hci0/dev_70_5A_6F_6C_AB_91
+      transport_path="$device/(sep[0-9]+/)?fd[0-9]+"
+      request="State changed ($transport_path): TRANSPORT_STATE_IDLE -> TRANSPORT_STATE_REQUESTING$"
+      failure="Acquire ($transport_path) returned error: (org[.]bluez[.]Error[.]NotAuthorized|org[.]freedesktop[.]DBus[.]Error[.]NoReply)$"
+      next_attempt=0
+
+      journalctl -b --follow --lines=0 --output=short-unix --grep="$request|$failure" \
+        _SYSTEMD_UNIT=bluetooth.service + _SYSTEMD_USER_UNIT=wireplumber.service "_UID=$UID" |
+      while read -r timestamp message; do
+        # Ignore queued errors from before a reconnect, and rate-limit retries.
+        (( EPOCHSECONDS - ''${timestamp%%.*} <= 5 && SECONDS >= next_attempt )) || continue
+        if [[ $message =~ $request ]]; then
+          transport=''${BASH_REMATCH[1]}
+          # BlueZ reports both idle and requesting as "idle" over D-Bus.
+          # Only act if this exact request is still the latest transition.
+          for check in 1 2; do
+            sleep 1
+            latest=$(journalctl -b -u bluetooth.service --since="@''${timestamp%%.*}" \
+              --lines=1 --output=short-unix --grep="State changed $transport: ") || continue 2
+            [[ $latest == "$timestamp "*' -> TRANSPORT_STATE_REQUESTING' ]] || continue 2
+          done
+        elif [[ $message =~ $failure ]]; then
+          transport=''${BASH_REMATCH[1]}
+        else
+          continue
+        fi
+        state=$(busctl --system get-property org.bluez "$transport" org.bluez.MediaTransport1 State) || continue
+        [[ $state == 's "idle"' ]] || continue
+        next_attempt=$((SECONDS + 60))
+        echo "Playback request stalled on $transport. Reconnecting EarFun Air Pro 4."
+        timeout 10 bluetoothctl disconnect "$address" && timeout 15 bluetoothctl connect "$address" || :
+      done
+    '';
+  };
 
   # Timezone and Locale
   time.timeZone = null; # so that I can set it imperatively from GNOME
