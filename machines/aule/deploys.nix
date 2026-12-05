@@ -4,7 +4,7 @@
 # Each target authorizes it for nix-daemon only (../../modules/aule-deploys.nix),
 # so aule can add store paths but never activate or log in; activation still
 # goes over the deploying machine's own connection (gondor's, or cirdan's for
-# orthanc: ../../modules/cirdan-deploys-orthanc.nix).
+# orthanc and formenos: ../../modules/cirdan-deploys.nix).
 {
   config,
   lib,
@@ -49,9 +49,9 @@ in
       "github.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
     };
 
-  # cirdan's agent deploys orthanc with `--build-host root@aule`
-  # (../../modules/cirdan-deploys-orthanc.nix): clan copies the derivations
-  # and uploaded inputs in and runs the copy to orthanc here, so it needs root.
+  # cirdan's agent deploys orthanc and formenos with `--build-host root@aule`
+  # (../../modules/cirdan-deploys.nix): clan copies the derivations
+  # and uploaded inputs in and runs the copy to the target here, so it needs root.
   # Root on aule reaches its signing key, which every machine trusts.
   users.users.root.openssh.authorizedKeys.keyFiles = [ ../../keys/cirdan-agent-aule-deploy.pub ];
 }

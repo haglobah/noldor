@@ -80,8 +80,11 @@ in
       };
       scrape_configs = [
         (scrape "node" ports.node)
-        (scrape "caddy" ports.caddyAdmin)
         (scrape "vmagent" ports.vmagent)
+      ]
+      # gondor runs no Caddy.
+      ++ lib.optional config.services.caddy.enable (scrape "caddy" ports.caddyAdmin)
+      ++ [
         # Todos and Mail serve /metrics on their own loopback ports
         # (metricsPort in ./todo-home.nix and ./humane-mail.nix).
         (appJob "todos" todosWithMetrics)

@@ -199,6 +199,8 @@ in
         inputs.hotlustre.nixosModules.default
         ./modules/flow-gondor.nix
         ./modules/repo-command.nix
+        # Flow's resource monitor on cirdan shows it with the servers.
+        ./modules/metrics-shipper.nix
       ]
       ++ lib.optionals todoHomeBackupEnabled [
         (import ./modules/todo-home-backup-runner.nix { inherit inputs; })
@@ -220,7 +222,7 @@ in
           inputs.media-inbox.nixosModules.worker
           ./modules/links-worker.nix
           ./modules/updater-alerts.nix
-          ./modules/cirdan-deploys-orthanc.nix
+          ./modules/cirdan-deploys.nix
           # The orthanc deploys' build host copies their closures in.
           ./modules/aule-deploys.nix
 
@@ -390,6 +392,7 @@ in
           inputs.notable.nixosModules.default
           ./modules/notable.nix
           ./modules/aule-deploys.nix
+          ./modules/cirdan-deploys.nix
           inputs.notes.nixosModules.default
           ./modules/notes.nix
 
