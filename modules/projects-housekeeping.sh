@@ -57,7 +57,10 @@ run() {
 
 # The directories processes run in, to leave alone a worktree in use (a dev
 # server, an agent's shell, an editor).
-cwds=$(for p in /proc/[0-9]*/cwd; do readlink "$p" 2>/dev/null || true; done | sort -u)
+scan_cwds() {
+  for p in /proc/[0-9]*/cwd; do readlink "$p" 2>/dev/null || true; done | sort -u
+}
+cwds=$(scan_cwds)
 in_use() {
   printf '%s\n' "$cwds" | grep -qxF "$1" || printf '%s\n' "$cwds" | grep -qF "$1/"
 }
@@ -192,6 +195,10 @@ for wt in "$projects"/*; do
       reasons+=("its uncommitted changes could not be committed")
     elif [ ${#own[@]} -gt 0 ] && ! save_files "$wt" "$name" "$main" "${own[@]}"; then
       reasons+=("its ignored files could not be saved to $kept")
+    # Scanned again: a dev server started since the scan above (a page load) would write into the
+    # removed directory as it ends (Vite's .vite/deps), making a directory of it again.
+    elif cwds=$(scan_cwds) && in_use "$wt"; then
+      reasons+=("a process started in it meanwhile")
     else
       drop_server_entries "$wt"
       run git -C "$main" worktree remove --force "$wt"
