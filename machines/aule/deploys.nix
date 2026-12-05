@@ -34,6 +34,7 @@ in
       IdentityFile ${config.clan.core.vars.generators.aule-deploy-ssh.files.id_ed25519.path}
   '') (lib.attrValues targets);
 
+  # GitHub needs no entry: aule fetches over https (./github-read.nix).
   programs.ssh.knownHosts =
     lib.mapAttrs (machine: address: {
       # orthanc's ssh is on 443 (sslh); known_hosts keys it with the port.
@@ -42,16 +43,12 @@ in
         "[${address}]:443"
       ];
       publicKey = hostKey machine;
-    }) targets
-    // {
-      # Without --upload-inputs, aule fetches the private git+ssh inputs itself (with Beat's
-      # forwarded agent); GitHub's published key, as in ../../modules/flow.nix.
-      "github.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
-    };
+    }) targets;
 
   # cirdan's agent deploys orthanc and formenos with `--build-host root@aule`
-  # (../../modules/cirdan-deploys.nix): clan copies the derivations
-  # and uploaded inputs in and runs the copy to the target here, so it needs root.
+  # (../../modules/cirdan-deploys.nix): clan copies the flake source in, aule
+  # evaluates and builds it and runs the copy to the target here, so it needs
+  # root.
   # Root on aule reaches its signing key, which every machine trusts.
   users.users.root.openssh.authorizedKeys.keyFiles = [ ../../keys/cirdan-agent-aule-deploy.pub ];
 }

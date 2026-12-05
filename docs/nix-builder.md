@@ -15,9 +15,10 @@ to build. It is role `builder` of the nix-builds clan service
 
 aule is also the **build host of the servers' deploys** (`just deploy-orthanc`
 from gondor or from cirdan's agent, `just deploy-formenos`): `nix-builder up`,
-then `clan machines update <machine> --build-host root@aule --upload-inputs`.
-The deploying machine evaluates and uploads the flake inputs (aule can't read
-the private repos), aule builds and copies the closure to the target with its
+then `clan machines update <machine> --build-host root@aule`. The deploying
+machine uploads only noldor's own source; aule fetches the flake inputs
+itself, the private repos with a read-only GitHub token
+(`machines/aule/github-read.nix`), evaluates, builds and copies the closure to the target with its
 own nix-daemon-only key (`machines/aule/deploys.nix`,
 `modules/aule-deploys.nix`), and the deploying machine activates. Nothing of
 the closure lands in the deployer's store, which on cirdan filled the disk
@@ -34,6 +35,7 @@ Hetzner token, like gondor (`modules/nix-builder-operator.nix`).
 | `clanServices/nix-builds/reaper/`           | the pure self-deletion decision                        |
 | `modules/nix-builder-operator.nix`          | gondor, cirdan: `nix-builder` CLI and the ssh alias `aule` |
 | `machines/aule/deploys.nix`                 | aule as deploy build host: its copy key, who may log in |
+| `machines/aule/github-read.nix`             | aule's read-only GitHub token for the deploys' inputs  |
 | `modules/nix-builder/nix-builder.sh`        | the CLI behind the `builder-*` recipes                 |
 
 ## Costs

@@ -10,8 +10,9 @@ orthanc:
 
 # orthanc (4GB) OOMs on nix builds. Built on aule, which copies the closure to
 # orthanc itself (machines/aule/deploys.nix), so a deploy from cirdan leaves
-# nothing in cirdan's small store. --upload-inputs: aule can't read the
-# private inputs. aule deletes itself when idle.
+# nothing in cirdan's small store. aule fetches the flake inputs itself
+# (machines/aule/github-read.nix), so only noldor's source is uploaded.
+# aule deletes itself when idle.
 deploy-orthanc: (deploy-detached "orthanc")
 
 # Deploys main as committed (not the working tree) from a worktree of it,
@@ -36,7 +37,7 @@ deploy-detached machine:
       exec 9>"$lock"
       flock 9
       echo "$(date -Is) deploying $machine at main $rev"
-      if (cd "$tree" && clan machines update "$machine" --build-host root@aule --upload-inputs); then
+      if (cd "$tree" && clan machines update "$machine" --build-host root@aule); then
         status=done
       else
         status=FAILED

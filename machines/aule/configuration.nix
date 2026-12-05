@@ -8,6 +8,7 @@
     # the snapshot boots on CX53 (Intel or AMD) and CCX33 (AMD) alike.
     (modulesPath + "/profiles/qemu-guest.nix")
     ./deploys.nix
+    ./github-read.nix
   ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
