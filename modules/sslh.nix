@@ -7,19 +7,21 @@
   services.sslh = {
     enable = true;
     settings = {
+      # IPv4 targets: with `transparent` (cirdan) sslh connects from the
+      # client's own address, which cannot reach ::1.
       # OpenSSH clients send their banner immediately; on-timeout only
       # catches clients that wait for the server banner first.
       on-timeout = "ssh";
       protocols = [
         {
           name = "ssh";
-          host = "localhost";
+          host = "127.0.0.1";
           port = "22";
           service = "ssh";
         }
         {
           name = "tls";
-          host = "localhost";
+          host = "127.0.0.1";
           port = "4443";
         }
       ];
