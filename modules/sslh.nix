@@ -7,8 +7,11 @@
   services.sslh = {
     enable = true;
     settings = {
-      # IPv4 targets: with `transparent` (cirdan) sslh connects from the
-      # client's own address, which cannot reach ::1.
+      # sshd and Caddy see the visitor's address instead of localhost (the
+      # module adds the iptables marks and the policy route). The targets
+      # are IPv4: sslh connects from the client's own address, which cannot
+      # reach ::1.
+      transparent = true;
       # OpenSSH clients send their banner immediately; on-timeout only
       # catches clients that wait for the server banner first.
       on-timeout = "ssh";
