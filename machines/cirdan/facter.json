@@ -15,15 +15,15 @@
         "version": 0,
         "video_memory": 0
       },
-      "pnp": true,
+      "pnp": false,
       "pnp_id": 0,
       "lba_support": false,
-      "low_memory_size": 654336,
+      "low_memory_size": 0,
       "smbios_version": 768
     },
     "bridge": [
       {
-        "index": 14,
+        "index": 22,
         "attached_to": 0,
         "class_list": [
           "pci",
@@ -81,7 +81,7 @@
           },
           {
             "type": "mem",
-            "base": 4271996928,
+            "base": 2167939072,
             "range": 4096,
             "enabled": true,
             "access": "read_write",
@@ -90,7 +90,7 @@
         ],
         "detail": {
           "function": 7,
-          "command": 1287,
+          "command": 1031,
           "header_type": 1,
           "secondary_bus": 8,
           "irq": 22,
@@ -107,7 +107,7 @@
         "module_alias": "pci:v00001B36d0000000Csv00001B36sd00000000bc06sc04i00"
       },
       {
-        "index": 15,
+        "index": 23,
         "attached_to": 0,
         "class_list": [
           "pci",
@@ -158,7 +158,7 @@
         "sysfs_bus_id": "0000:00:1f.0",
         "detail": {
           "function": 0,
-          "command": 259,
+          "command": 3,
           "header_type": 0,
           "secondary_bus": 0,
           "irq": 0,
@@ -175,7 +175,7 @@
         "module_alias": "pci:v00008086d00002918sv00001AF4sd00001100bc06sc01i00"
       },
       {
-        "index": 16,
+        "index": 24,
         "attached_to": 0,
         "class_list": [
           "pci",
@@ -233,7 +233,7 @@
           },
           {
             "type": "mem",
-            "base": 4271988736,
+            "base": 2167947264,
             "range": 4096,
             "enabled": true,
             "access": "read_write",
@@ -242,401 +242,9 @@
         ],
         "detail": {
           "function": 5,
-          "command": 1287,
+          "command": 1031,
           "header_type": 1,
           "secondary_bus": 6,
-          "irq": 22,
-          "prog_if": 0
-        },
-        "driver": "pcieport",
-        "driver_module": "pcieportdrv",
-        "drivers": [
-          "pcieport"
-        ],
-        "driver_modules": [
-          "pcieportdrv"
-        ],
-        "module_alias": "pci:v00001B36d0000000Csv00001B36sd00000000bc06sc04i00"
-      },
-      {
-        "index": 19,
-        "attached_to": 0,
-        "class_list": [
-          "pci",
-          "bridge"
-        ],
-        "bus_type": {
-          "hex": "0004",
-          "name": "PCI",
-          "value": 4
-        },
-        "slot": {
-          "bus": 0,
-          "number": 2
-        },
-        "base_class": {
-          "hex": "0006",
-          "name": "Bridge",
-          "value": 6
-        },
-        "sub_class": {
-          "hex": "0004",
-          "name": "PCI bridge",
-          "value": 4
-        },
-        "pci_interface": {
-          "hex": "0000",
-          "name": "Normal decode",
-          "value": 0
-        },
-        "vendor": {
-          "hex": "1b36",
-          "value": 6966
-        },
-        "sub_vendor": {
-          "hex": "1b36",
-          "value": 6966
-        },
-        "device": {
-          "hex": "000c",
-          "value": 12
-        },
-        "sub_device": {
-          "hex": "0000",
-          "value": 0
-        },
-        "model": "PCI bridge",
-        "sysfs_id": "/devices/pci0000:00/0000:00:02.3",
-        "sysfs_bus_id": "0000:00:02.3",
-        "resources": [
-          {
-            "type": "irq",
-            "base": 22,
-            "triggered": 0,
-            "enabled": true
-          },
-          {
-            "type": "mem",
-            "base": 4271980544,
-            "range": 4096,
-            "enabled": true,
-            "access": "read_write",
-            "prefetch": "no"
-          }
-        ],
-        "detail": {
-          "function": 3,
-          "command": 1287,
-          "header_type": 1,
-          "secondary_bus": 4,
-          "irq": 22,
-          "prog_if": 0
-        },
-        "driver": "pcieport",
-        "driver_module": "pcieportdrv",
-        "drivers": [
-          "pcieport"
-        ],
-        "driver_modules": [
-          "pcieportdrv"
-        ],
-        "module_alias": "pci:v00001B36d0000000Csv00001B36sd00000000bc06sc04i00"
-      },
-      {
-        "index": 21,
-        "attached_to": 0,
-        "class_list": [
-          "pci",
-          "bridge"
-        ],
-        "bus_type": {
-          "hex": "0004",
-          "name": "PCI",
-          "value": 4
-        },
-        "slot": {
-          "bus": 0,
-          "number": 2
-        },
-        "base_class": {
-          "hex": "0006",
-          "name": "Bridge",
-          "value": 6
-        },
-        "sub_class": {
-          "hex": "0004",
-          "name": "PCI bridge",
-          "value": 4
-        },
-        "pci_interface": {
-          "hex": "0000",
-          "name": "Normal decode",
-          "value": 0
-        },
-        "vendor": {
-          "hex": "1b36",
-          "value": 6966
-        },
-        "sub_vendor": {
-          "hex": "1b36",
-          "value": 6966
-        },
-        "device": {
-          "hex": "000c",
-          "value": 12
-        },
-        "sub_device": {
-          "hex": "0000",
-          "value": 0
-        },
-        "model": "PCI bridge",
-        "sysfs_id": "/devices/pci0000:00/0000:00:02.1",
-        "sysfs_bus_id": "0000:00:02.1",
-        "resources": [
-          {
-            "type": "irq",
-            "base": 22,
-            "triggered": 0,
-            "enabled": true
-          },
-          {
-            "type": "mem",
-            "base": 4271972352,
-            "range": 4096,
-            "enabled": true,
-            "access": "read_write",
-            "prefetch": "no"
-          }
-        ],
-        "detail": {
-          "function": 1,
-          "command": 1287,
-          "header_type": 1,
-          "secondary_bus": 2,
-          "irq": 22,
-          "prog_if": 0
-        },
-        "driver": "pcieport",
-        "driver_module": "pcieportdrv",
-        "drivers": [
-          "pcieport"
-        ],
-        "driver_modules": [
-          "pcieportdrv"
-        ],
-        "module_alias": "pci:v00001B36d0000000Csv00001B36sd00000000bc06sc04i00"
-      },
-      {
-        "index": 23,
-        "attached_to": 0,
-        "class_list": [
-          "pci",
-          "bridge"
-        ],
-        "bus_type": {
-          "hex": "0004",
-          "name": "PCI",
-          "value": 4
-        },
-        "slot": {
-          "bus": 0,
-          "number": 0
-        },
-        "base_class": {
-          "hex": "0006",
-          "name": "Bridge",
-          "value": 6
-        },
-        "sub_class": {
-          "hex": "0000",
-          "name": "Host bridge",
-          "value": 0
-        },
-        "vendor": {
-          "hex": "8086",
-          "name": "Intel Corporation",
-          "value": 32902
-        },
-        "sub_vendor": {
-          "hex": "1af4",
-          "value": 6900
-        },
-        "device": {
-          "hex": "29c0",
-          "value": 10688
-        },
-        "sub_device": {
-          "hex": "1100",
-          "value": 4352
-        },
-        "model": "Intel Host bridge",
-        "sysfs_id": "/devices/pci0000:00/0000:00:00.0",
-        "sysfs_bus_id": "0000:00:00.0",
-        "detail": {
-          "function": 0,
-          "command": 259,
-          "header_type": 0,
-          "secondary_bus": 0,
-          "irq": 0,
-          "prog_if": 0
-        },
-        "module_alias": "pci:v00008086d000029C0sv00001AF4sd00001100bc06sc00i00"
-      },
-      {
-        "index": 25,
-        "attached_to": 0,
-        "class_list": [
-          "pci",
-          "bridge"
-        ],
-        "bus_type": {
-          "hex": "0004",
-          "name": "PCI",
-          "value": 4
-        },
-        "slot": {
-          "bus": 0,
-          "number": 3
-        },
-        "base_class": {
-          "hex": "0006",
-          "name": "Bridge",
-          "value": 6
-        },
-        "sub_class": {
-          "hex": "0004",
-          "name": "PCI bridge",
-          "value": 4
-        },
-        "pci_interface": {
-          "hex": "0000",
-          "name": "Normal decode",
-          "value": 0
-        },
-        "vendor": {
-          "hex": "1b36",
-          "value": 6966
-        },
-        "sub_vendor": {
-          "hex": "1b36",
-          "value": 6966
-        },
-        "device": {
-          "hex": "000c",
-          "value": 12
-        },
-        "sub_device": {
-          "hex": "0000",
-          "value": 0
-        },
-        "model": "PCI bridge",
-        "sysfs_id": "/devices/pci0000:00/0000:00:03.0",
-        "sysfs_bus_id": "0000:00:03.0",
-        "resources": [
-          {
-            "type": "irq",
-            "base": 23,
-            "triggered": 0,
-            "enabled": true
-          },
-          {
-            "type": "mem",
-            "base": 4272001024,
-            "range": 4096,
-            "enabled": true,
-            "access": "read_write",
-            "prefetch": "no"
-          }
-        ],
-        "detail": {
-          "function": 0,
-          "command": 1287,
-          "header_type": 1,
-          "secondary_bus": 9,
-          "irq": 23,
-          "prog_if": 0
-        },
-        "driver": "pcieport",
-        "driver_module": "pcieportdrv",
-        "drivers": [
-          "pcieport"
-        ],
-        "driver_modules": [
-          "pcieportdrv"
-        ],
-        "module_alias": "pci:v00001B36d0000000Csv00001B36sd00000000bc06sc04i00"
-      },
-      {
-        "index": 26,
-        "attached_to": 0,
-        "class_list": [
-          "pci",
-          "bridge"
-        ],
-        "bus_type": {
-          "hex": "0004",
-          "name": "PCI",
-          "value": 4
-        },
-        "slot": {
-          "bus": 0,
-          "number": 2
-        },
-        "base_class": {
-          "hex": "0006",
-          "name": "Bridge",
-          "value": 6
-        },
-        "sub_class": {
-          "hex": "0004",
-          "name": "PCI bridge",
-          "value": 4
-        },
-        "pci_interface": {
-          "hex": "0000",
-          "name": "Normal decode",
-          "value": 0
-        },
-        "vendor": {
-          "hex": "1b36",
-          "value": 6966
-        },
-        "sub_vendor": {
-          "hex": "1b36",
-          "value": 6966
-        },
-        "device": {
-          "hex": "000c",
-          "value": 12
-        },
-        "sub_device": {
-          "hex": "0000",
-          "value": 0
-        },
-        "model": "PCI bridge",
-        "sysfs_id": "/devices/pci0000:00/0000:00:02.6",
-        "sysfs_bus_id": "0000:00:02.6",
-        "resources": [
-          {
-            "type": "irq",
-            "base": 22,
-            "triggered": 0,
-            "enabled": true
-          },
-          {
-            "type": "mem",
-            "base": 4271992832,
-            "range": 4096,
-            "enabled": true,
-            "access": "read_write",
-            "prefetch": "no"
-          }
-        ],
-        "detail": {
-          "function": 6,
-          "command": 1287,
-          "header_type": 1,
-          "secondary_bus": 7,
           "irq": 22,
           "prog_if": 0
         },
@@ -698,8 +306,8 @@
           "value": 0
         },
         "model": "PCI bridge",
-        "sysfs_id": "/devices/pci0000:00/0000:00:02.4",
-        "sysfs_bus_id": "0000:00:02.4",
+        "sysfs_id": "/devices/pci0000:00/0000:00:02.3",
+        "sysfs_bus_id": "0000:00:02.3",
         "resources": [
           {
             "type": "irq",
@@ -709,7 +317,7 @@
           },
           {
             "type": "mem",
-            "base": 4271984640,
+            "base": 2167955456,
             "range": 4096,
             "enabled": true,
             "access": "read_write",
@@ -717,10 +325,10 @@
           }
         ],
         "detail": {
-          "function": 4,
-          "command": 1287,
+          "function": 3,
+          "command": 1031,
           "header_type": 1,
-          "secondary_bus": 5,
+          "secondary_bus": 4,
           "irq": 22,
           "prog_if": 0
         },
@@ -782,6 +390,398 @@
           "value": 0
         },
         "model": "PCI bridge",
+        "sysfs_id": "/devices/pci0000:00/0000:00:02.1",
+        "sysfs_bus_id": "0000:00:02.1",
+        "resources": [
+          {
+            "type": "irq",
+            "base": 22,
+            "triggered": 0,
+            "enabled": true
+          },
+          {
+            "type": "mem",
+            "base": 2167963648,
+            "range": 4096,
+            "enabled": true,
+            "access": "read_write",
+            "prefetch": "no"
+          }
+        ],
+        "detail": {
+          "function": 1,
+          "command": 1031,
+          "header_type": 1,
+          "secondary_bus": 2,
+          "irq": 22,
+          "prog_if": 0
+        },
+        "driver": "pcieport",
+        "driver_module": "pcieportdrv",
+        "drivers": [
+          "pcieport"
+        ],
+        "driver_modules": [
+          "pcieportdrv"
+        ],
+        "module_alias": "pci:v00001B36d0000000Csv00001B36sd00000000bc06sc04i00"
+      },
+      {
+        "index": 31,
+        "attached_to": 0,
+        "class_list": [
+          "pci",
+          "bridge"
+        ],
+        "bus_type": {
+          "hex": "0004",
+          "name": "PCI",
+          "value": 4
+        },
+        "slot": {
+          "bus": 0,
+          "number": 0
+        },
+        "base_class": {
+          "hex": "0006",
+          "name": "Bridge",
+          "value": 6
+        },
+        "sub_class": {
+          "hex": "0000",
+          "name": "Host bridge",
+          "value": 0
+        },
+        "vendor": {
+          "hex": "8086",
+          "name": "Intel Corporation",
+          "value": 32902
+        },
+        "sub_vendor": {
+          "hex": "1af4",
+          "value": 6900
+        },
+        "device": {
+          "hex": "29c0",
+          "value": 10688
+        },
+        "sub_device": {
+          "hex": "1100",
+          "value": 4352
+        },
+        "model": "Intel Host bridge",
+        "sysfs_id": "/devices/pci0000:00/0000:00:00.0",
+        "sysfs_bus_id": "0000:00:00.0",
+        "detail": {
+          "function": 0,
+          "command": 3,
+          "header_type": 0,
+          "secondary_bus": 0,
+          "irq": 0,
+          "prog_if": 0
+        },
+        "module_alias": "pci:v00008086d000029C0sv00001AF4sd00001100bc06sc00i00"
+      },
+      {
+        "index": 33,
+        "attached_to": 0,
+        "class_list": [
+          "pci",
+          "bridge"
+        ],
+        "bus_type": {
+          "hex": "0004",
+          "name": "PCI",
+          "value": 4
+        },
+        "slot": {
+          "bus": 0,
+          "number": 3
+        },
+        "base_class": {
+          "hex": "0006",
+          "name": "Bridge",
+          "value": 6
+        },
+        "sub_class": {
+          "hex": "0004",
+          "name": "PCI bridge",
+          "value": 4
+        },
+        "pci_interface": {
+          "hex": "0000",
+          "name": "Normal decode",
+          "value": 0
+        },
+        "vendor": {
+          "hex": "1b36",
+          "value": 6966
+        },
+        "sub_vendor": {
+          "hex": "1b36",
+          "value": 6966
+        },
+        "device": {
+          "hex": "000c",
+          "value": 12
+        },
+        "sub_device": {
+          "hex": "0000",
+          "value": 0
+        },
+        "model": "PCI bridge",
+        "sysfs_id": "/devices/pci0000:00/0000:00:03.0",
+        "sysfs_bus_id": "0000:00:03.0",
+        "resources": [
+          {
+            "type": "irq",
+            "base": 23,
+            "triggered": 0,
+            "enabled": true
+          },
+          {
+            "type": "mem",
+            "base": 2167934976,
+            "range": 4096,
+            "enabled": true,
+            "access": "read_write",
+            "prefetch": "no"
+          }
+        ],
+        "detail": {
+          "function": 0,
+          "command": 1031,
+          "header_type": 1,
+          "secondary_bus": 9,
+          "irq": 23,
+          "prog_if": 0
+        },
+        "driver": "pcieport",
+        "driver_module": "pcieportdrv",
+        "drivers": [
+          "pcieport"
+        ],
+        "driver_modules": [
+          "pcieportdrv"
+        ],
+        "module_alias": "pci:v00001B36d0000000Csv00001B36sd00000000bc06sc04i00"
+      },
+      {
+        "index": 34,
+        "attached_to": 0,
+        "class_list": [
+          "pci",
+          "bridge"
+        ],
+        "bus_type": {
+          "hex": "0004",
+          "name": "PCI",
+          "value": 4
+        },
+        "slot": {
+          "bus": 0,
+          "number": 2
+        },
+        "base_class": {
+          "hex": "0006",
+          "name": "Bridge",
+          "value": 6
+        },
+        "sub_class": {
+          "hex": "0004",
+          "name": "PCI bridge",
+          "value": 4
+        },
+        "pci_interface": {
+          "hex": "0000",
+          "name": "Normal decode",
+          "value": 0
+        },
+        "vendor": {
+          "hex": "1b36",
+          "value": 6966
+        },
+        "sub_vendor": {
+          "hex": "1b36",
+          "value": 6966
+        },
+        "device": {
+          "hex": "000c",
+          "value": 12
+        },
+        "sub_device": {
+          "hex": "0000",
+          "value": 0
+        },
+        "model": "PCI bridge",
+        "sysfs_id": "/devices/pci0000:00/0000:00:02.6",
+        "sysfs_bus_id": "0000:00:02.6",
+        "resources": [
+          {
+            "type": "irq",
+            "base": 22,
+            "triggered": 0,
+            "enabled": true
+          },
+          {
+            "type": "mem",
+            "base": 2167943168,
+            "range": 4096,
+            "enabled": true,
+            "access": "read_write",
+            "prefetch": "no"
+          }
+        ],
+        "detail": {
+          "function": 6,
+          "command": 1031,
+          "header_type": 1,
+          "secondary_bus": 7,
+          "irq": 22,
+          "prog_if": 0
+        },
+        "driver": "pcieport",
+        "driver_module": "pcieportdrv",
+        "drivers": [
+          "pcieport"
+        ],
+        "driver_modules": [
+          "pcieportdrv"
+        ],
+        "module_alias": "pci:v00001B36d0000000Csv00001B36sd00000000bc06sc04i00"
+      },
+      {
+        "index": 35,
+        "attached_to": 0,
+        "class_list": [
+          "pci",
+          "bridge"
+        ],
+        "bus_type": {
+          "hex": "0004",
+          "name": "PCI",
+          "value": 4
+        },
+        "slot": {
+          "bus": 0,
+          "number": 2
+        },
+        "base_class": {
+          "hex": "0006",
+          "name": "Bridge",
+          "value": 6
+        },
+        "sub_class": {
+          "hex": "0004",
+          "name": "PCI bridge",
+          "value": 4
+        },
+        "pci_interface": {
+          "hex": "0000",
+          "name": "Normal decode",
+          "value": 0
+        },
+        "vendor": {
+          "hex": "1b36",
+          "value": 6966
+        },
+        "sub_vendor": {
+          "hex": "1b36",
+          "value": 6966
+        },
+        "device": {
+          "hex": "000c",
+          "value": 12
+        },
+        "sub_device": {
+          "hex": "0000",
+          "value": 0
+        },
+        "model": "PCI bridge",
+        "sysfs_id": "/devices/pci0000:00/0000:00:02.4",
+        "sysfs_bus_id": "0000:00:02.4",
+        "resources": [
+          {
+            "type": "irq",
+            "base": 22,
+            "triggered": 0,
+            "enabled": true
+          },
+          {
+            "type": "mem",
+            "base": 2167951360,
+            "range": 4096,
+            "enabled": true,
+            "access": "read_write",
+            "prefetch": "no"
+          }
+        ],
+        "detail": {
+          "function": 4,
+          "command": 1031,
+          "header_type": 1,
+          "secondary_bus": 5,
+          "irq": 22,
+          "prog_if": 0
+        },
+        "driver": "pcieport",
+        "driver_module": "pcieportdrv",
+        "drivers": [
+          "pcieport"
+        ],
+        "driver_modules": [
+          "pcieportdrv"
+        ],
+        "module_alias": "pci:v00001B36d0000000Csv00001B36sd00000000bc06sc04i00"
+      },
+      {
+        "index": 37,
+        "attached_to": 0,
+        "class_list": [
+          "pci",
+          "bridge"
+        ],
+        "bus_type": {
+          "hex": "0004",
+          "name": "PCI",
+          "value": 4
+        },
+        "slot": {
+          "bus": 0,
+          "number": 2
+        },
+        "base_class": {
+          "hex": "0006",
+          "name": "Bridge",
+          "value": 6
+        },
+        "sub_class": {
+          "hex": "0004",
+          "name": "PCI bridge",
+          "value": 4
+        },
+        "pci_interface": {
+          "hex": "0000",
+          "name": "Normal decode",
+          "value": 0
+        },
+        "vendor": {
+          "hex": "1b36",
+          "value": 6966
+        },
+        "sub_vendor": {
+          "hex": "1b36",
+          "value": 6966
+        },
+        "device": {
+          "hex": "000c",
+          "value": 12
+        },
+        "sub_device": {
+          "hex": "0000",
+          "value": 0
+        },
+        "model": "PCI bridge",
         "sysfs_id": "/devices/pci0000:00/0000:00:02.2",
         "sysfs_bus_id": "0000:00:02.2",
         "resources": [
@@ -793,7 +793,7 @@
           },
           {
             "type": "mem",
-            "base": 4271976448,
+            "base": 2167959552,
             "range": 4096,
             "enabled": true,
             "access": "read_write",
@@ -802,7 +802,7 @@
         ],
         "detail": {
           "function": 2,
-          "command": 1287,
+          "command": 1031,
           "header_type": 1,
           "secondary_bus": 3,
           "irq": 22,
@@ -819,7 +819,7 @@
         "module_alias": "pci:v00001B36d0000000Csv00001B36sd00000000bc06sc04i00"
       },
       {
-        "index": 31,
+        "index": 39,
         "attached_to": 0,
         "class_list": [
           "pci",
@@ -877,7 +877,7 @@
           },
           {
             "type": "mem",
-            "base": 4271968256,
+            "base": 2167967744,
             "range": 4096,
             "enabled": true,
             "access": "read_write",
@@ -886,7 +886,7 @@
         ],
         "detail": {
           "function": 0,
-          "command": 1287,
+          "command": 1031,
           "header_type": 1,
           "secondary_bus": 1,
           "irq": 22,
@@ -905,8 +905,8 @@
     ],
     "cdrom": [
       {
-        "index": 40,
-        "attached_to": 13,
+        "index": 48,
+        "attached_to": 21,
         "class_list": [
           "cdrom",
           "scsi",
@@ -992,8 +992,8 @@
       {
         "architecture": "x86_64",
         "vendor_name": "AuthenticAMD",
-        "family": 23,
-        "model": 49,
+        "family": 25,
+        "model": 17,
         "stepping": 0,
         "features": [
           "fpu",
@@ -1037,6 +1037,7 @@
           "ssse3",
           "fma",
           "cx16",
+          "pcid",
           "sse4_1",
           "sse4_2",
           "x2apic",
@@ -1062,45 +1063,65 @@
           "ibrs",
           "ibpb",
           "stibp",
+          "ibrs_enhanced",
           "vmmcall",
           "fsgsbase",
           "bmi1",
           "avx2",
           "smep",
           "bmi2",
+          "erms",
+          "invpcid",
+          "avx512f",
+          "avx512dq",
           "rdseed",
           "adx",
           "smap",
+          "avx512ifma",
           "clflushopt",
           "clwb",
+          "avx512cd",
           "sha_ni",
+          "avx512bw",
+          "avx512vl",
           "xsaveopt",
           "xsavec",
           "xgetbv1",
+          "xsaves",
+          "avx512_bf16",
           "clzero",
           "xsaveerptr",
           "wbnoinvd",
           "arat",
+          "avx512vbmi",
           "umip",
-          "rdpid"
+          "pku",
+          "ospke",
+          "avx512_vbmi2",
+          "gfni",
+          "vaes",
+          "vpclmulqdq",
+          "avx512_vnni",
+          "avx512_bitalg",
+          "avx512_vpopcntdq",
+          "la57",
+          "rdpid",
+          "fsrm"
         ],
         "bugs": [
           "sysret_ss_attrs",
-          "null_seg",
           "spectre_v1",
           "spectre_v2",
           "spec_store_bypass",
-          "retbleed",
-          "smt_rsb",
           "srso",
           "ibpb_no_ret"
         ],
-        "bogo": 4890.8,
-        "cache": 512,
-        "units": 8,
+        "bogo": 4792.8,
+        "cache": 1024,
+        "units": 16,
         "physical_id": 0,
-        "siblings": 8,
-        "cores": 8,
+        "siblings": 16,
+        "cores": 16,
         "fpu": true,
         "fpu_exception": true,
         "cpuid_level": 13,
@@ -1110,14 +1131,14 @@
         "cache_alignment": 64,
         "address_sizes": {
           "physical": "0x28",
-          "virtual": "0x30"
+          "virtual": "0x39"
         }
       }
     ],
     "disk": [
       {
-        "index": 41,
-        "attached_to": 36,
+        "index": 49,
+        "attached_to": 44,
         "class_list": [
           "disk",
           "scsi",
@@ -1169,7 +1190,7 @@
           "range": 16
         },
         "unix_device_names": [
-          "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_131521962",
+          "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_136028952",
           "/dev/disk/by-path/pci-0000:06:00.0-scsi-0:0:0:0",
           "/dev/sda"
         ],
@@ -1184,7 +1205,7 @@
         "resources": [
           {
             "type": "disk_geo",
-            "cylinders": 19919,
+            "cylinders": 79676,
             "heads": 255,
             "sectors": 63,
             "size": "0x0",
@@ -1193,7 +1214,7 @@
           {
             "type": "size",
             "unit": "sectors",
-            "value_1": 320004096,
+            "value_1": 1280008192,
             "value_2": 512
           }
         ],
@@ -1211,7 +1232,7 @@
     ],
     "graphics_card": [
       {
-        "index": 18,
+        "index": 26,
         "attached_to": 0,
         "class_list": [
           "graphics_card",
@@ -1273,7 +1294,7 @@
           },
           {
             "type": "mem",
-            "base": 4244635648,
+            "base": 2147483648,
             "range": 8388608,
             "enabled": true,
             "access": "read_only",
@@ -1281,7 +1302,7 @@
           },
           {
             "type": "mem",
-            "base": 4271964160,
+            "base": 2167971840,
             "range": 4096,
             "enabled": true,
             "access": "read_write",
@@ -1297,7 +1318,7 @@
           },
           {
             "type": "mem",
-            "base": 829465559040,
+            "base": 826249576448,
             "range": 16384,
             "enabled": true,
             "access": "read_only",
@@ -1306,7 +1327,7 @@
         ],
         "detail": {
           "function": 0,
-          "command": 1287,
+          "command": 1031,
           "header_type": 0,
           "secondary_bus": 0,
           "irq": 21,
@@ -1325,8 +1346,8 @@
     ],
     "hub": [
       {
-        "index": 42,
-        "attached_to": 17,
+        "index": 50,
+        "attached_to": 25,
         "class_list": [
           "usb",
           "hub"
@@ -1412,8 +1433,8 @@
         "module_alias": "usb:v1D6Bp0002d0614dc09dsc00dp01ic09isc00ip00in00"
       },
       {
-        "index": 44,
-        "attached_to": 17,
+        "index": 52,
+        "attached_to": 25,
         "class_list": [
           "usb",
           "hub"
@@ -1491,7 +1512,7 @@
     ],
     "memory": [
       {
-        "index": 11,
+        "index": 19,
         "attached_to": 0,
         "class_list": [
           "memory"
@@ -1511,22 +1532,22 @@
           {
             "type": "mem",
             "base": 0,
-            "range": 16375246848,
+            "range": 32846770176,
             "enabled": true,
             "access": "read_write",
             "prefetch": "unknown"
           },
           {
             "type": "phys_mem",
-            "range": 16106127360
+            "range": 32212254720
           }
         ]
       }
     ],
     "monitor": [
       {
-        "index": 38,
-        "attached_to": 18,
+        "index": 46,
+        "attached_to": 26,
         "class_list": [
           "monitor"
         ],
@@ -1673,8 +1694,8 @@
     ],
     "mouse": [
       {
-        "index": 43,
-        "attached_to": 42,
+        "index": 51,
+        "attached_to": 50,
         "class_list": [
           "mouse",
           "usb"
@@ -1792,8 +1813,8 @@
     ],
     "network_controller": [
       {
-        "index": 32,
-        "attached_to": 20,
+        "index": 40,
+        "attached_to": 28,
         "class_list": [
           "network_controller"
         ],
@@ -1848,7 +1869,7 @@
     ],
     "network_interface": [
       {
-        "index": 45,
+        "index": 53,
         "attached_to": 0,
         "class_list": [
           "network_interface"
@@ -1871,8 +1892,8 @@
         ]
       },
       {
-        "index": 46,
-        "attached_to": 32,
+        "index": 54,
+        "attached_to": 40,
         "class_list": [
           "network_interface"
         ],
@@ -1915,8 +1936,8 @@
     ],
     "pci": [
       {
-        "index": 12,
-        "attached_to": 29,
+        "index": 20,
+        "attached_to": 37,
         "class_list": [
           "pci",
           "unknown"
@@ -1972,7 +1993,7 @@
           },
           {
             "type": "mem",
-            "base": 4265607168,
+            "base": 2164260864,
             "range": 4096,
             "enabled": true,
             "access": "read_write",
@@ -1980,7 +2001,7 @@
           },
           {
             "type": "mem",
-            "base": 827854946304,
+            "base": 826245382144,
             "range": 16384,
             "enabled": true,
             "access": "read_only",
@@ -1989,7 +2010,7 @@
         ],
         "detail": {
           "function": 0,
-          "command": 1287,
+          "command": 1031,
           "header_type": 0,
           "secondary_bus": 0,
           "irq": 22,
@@ -2006,8 +2027,8 @@
         "module_alias": "pci:v00001AF4d00001043sv00001AF4sd00001100bc07sc80i00"
       },
       {
-        "index": 20,
-        "attached_to": 31,
+        "index": 28,
+        "attached_to": 39,
         "class_list": [
           "pci",
           "unknown"
@@ -2063,15 +2084,7 @@
           },
           {
             "type": "mem",
-            "base": 4269801472,
-            "range": 524288,
-            "enabled": false,
-            "access": "read_only",
-            "prefetch": "no"
-          },
-          {
-            "type": "mem",
-            "base": 4270325760,
+            "base": 2166358016,
             "range": 4096,
             "enabled": true,
             "access": "read_write",
@@ -2079,7 +2092,15 @@
           },
           {
             "type": "mem",
-            "base": 828928688128,
+            "base": 2166882304,
+            "range": 524288,
+            "enabled": false,
+            "access": "read_only",
+            "prefetch": "no"
+          },
+          {
+            "type": "mem",
+            "base": 826244333568,
             "range": 16384,
             "enabled": true,
             "access": "read_only",
@@ -2088,7 +2109,7 @@
         ],
         "detail": {
           "function": 0,
-          "command": 1287,
+          "command": 1031,
           "header_type": 0,
           "secondary_bus": 0,
           "irq": 22,
@@ -2105,7 +2126,7 @@
         "module_alias": "pci:v00001AF4d00001041sv00001AF4sd00001100bc02sc00i00"
       },
       {
-        "index": 22,
+        "index": 30,
         "attached_to": 0,
         "class_list": [
           "pci",
@@ -2157,7 +2178,7 @@
         "resources": [
           {
             "type": "io",
-            "base": 1792,
+            "base": 24576,
             "range": 64,
             "enabled": true,
             "access": "read_write"
@@ -2171,7 +2192,7 @@
         ],
         "detail": {
           "function": 3,
-          "command": 259,
+          "command": 3,
           "header_type": 0,
           "secondary_bus": 0,
           "irq": 16,
@@ -2188,8 +2209,8 @@
         "module_alias": "pci:v00008086d00002930sv00001AF4sd00001100bc0Csc05i00"
       },
       {
-        "index": 28,
-        "attached_to": 27,
+        "index": 36,
+        "attached_to": 35,
         "class_list": [
           "pci",
           "unknown"
@@ -2244,7 +2265,7 @@
           },
           {
             "type": "mem",
-            "base": 4261412864,
+            "base": 2163212288,
             "range": 4096,
             "enabled": true,
             "access": "read_write",
@@ -2252,7 +2273,7 @@
           },
           {
             "type": "mem",
-            "base": 826781204480,
+            "base": 826247479296,
             "range": 16384,
             "enabled": true,
             "access": "read_only",
@@ -2261,7 +2282,7 @@
         ],
         "detail": {
           "function": 0,
-          "command": 1287,
+          "command": 1031,
           "header_type": 0,
           "secondary_bus": 0,
           "irq": 22,
@@ -2278,8 +2299,8 @@
         "module_alias": "pci:v00001AF4d00001044sv00001AF4sd00001100bc00scFFi00"
       },
       {
-        "index": 30,
-        "attached_to": 19,
+        "index": 38,
+        "attached_to": 27,
         "class_list": [
           "pci",
           "unknown"
@@ -2334,7 +2355,7 @@
           },
           {
             "type": "mem",
-            "base": 827318075392,
+            "base": 826246430720,
             "range": 16384,
             "enabled": true,
             "access": "read_only",
@@ -2343,7 +2364,7 @@
         ],
         "detail": {
           "function": 0,
-          "command": 263,
+          "command": 7,
           "header_type": 0,
           "secondary_bus": 0,
           "irq": 22,
@@ -2362,7 +2383,7 @@
     ],
     "storage_controller": [
       {
-        "index": 13,
+        "index": 21,
         "attached_to": 0,
         "class_list": [
           "storage_controller",
@@ -2417,20 +2438,20 @@
         "resources": [
           {
             "type": "io",
-            "base": 49216,
+            "base": 24640,
             "range": 32,
             "enabled": true,
             "access": "read_write"
           },
           {
             "type": "irq",
-            "base": 58,
+            "base": 73,
             "triggered": 0,
             "enabled": true
           },
           {
             "type": "mem",
-            "base": 4272005120,
+            "base": 2167930880,
             "range": 4096,
             "enabled": true,
             "access": "read_write",
@@ -2439,10 +2460,10 @@
         ],
         "detail": {
           "function": 2,
-          "command": 1287,
+          "command": 1031,
           "header_type": 0,
           "secondary_bus": 0,
-          "irq": 58,
+          "irq": 73,
           "prog_if": 1
         },
         "driver": "ahci",
@@ -2456,8 +2477,8 @@
         "module_alias": "pci:v00008086d00002922sv00001AF4sd00001100bc01sc06i01"
       },
       {
-        "index": 24,
-        "attached_to": 16,
+        "index": 32,
+        "attached_to": 24,
         "class_list": [
           "storage_controller",
           "pci"
@@ -2513,7 +2534,7 @@
           },
           {
             "type": "mem",
-            "base": 4259315712,
+            "base": 2162163712,
             "range": 4096,
             "enabled": true,
             "access": "read_write",
@@ -2521,7 +2542,7 @@
           },
           {
             "type": "mem",
-            "base": 826244333568,
+            "base": 826248527872,
             "range": 16384,
             "enabled": true,
             "access": "read_only",
@@ -2530,7 +2551,7 @@
         ],
         "detail": {
           "function": 0,
-          "command": 1287,
+          "command": 1031,
           "header_type": 0,
           "secondary_bus": 0,
           "irq": 22,
@@ -2552,8 +2573,8 @@
     },
     "unknown": [
       {
-        "index": 33,
-        "attached_to": 28,
+        "index": 41,
+        "attached_to": 36,
         "class_list": [
           "unknown"
         ],
@@ -2583,8 +2604,8 @@
         "module_alias": "virtio:d00000004v00001AF4"
       },
       {
-        "index": 34,
-        "attached_to": 12,
+        "index": 42,
+        "attached_to": 20,
         "class_list": [
           "unknown"
         ],
@@ -2614,8 +2635,8 @@
         "module_alias": "virtio:d00000003v00001AF4"
       },
       {
-        "index": 35,
-        "attached_to": 18,
+        "index": 43,
+        "attached_to": 26,
         "class_list": [
           "unknown"
         ],
@@ -2645,8 +2666,8 @@
         "module_alias": "virtio:d00000010v00001AF4"
       },
       {
-        "index": 36,
-        "attached_to": 24,
+        "index": 44,
+        "attached_to": 32,
         "class_list": [
           "unknown"
         ],
@@ -2676,8 +2697,8 @@
         "module_alias": "virtio:d00000008v00001AF4"
       },
       {
-        "index": 37,
-        "attached_to": 30,
+        "index": 45,
+        "attached_to": 38,
         "class_list": [
           "unknown"
         ],
@@ -2707,7 +2728,7 @@
         "module_alias": "virtio:d00000005v00001AF4"
       },
       {
-        "index": 39,
+        "index": 47,
         "attached_to": 0,
         "class_list": [
           "unknown"
@@ -2756,8 +2777,8 @@
     ],
     "usb_controller": [
       {
-        "index": 17,
-        "attached_to": 21,
+        "index": 25,
+        "attached_to": 29,
         "class_list": [
           "usb_controller",
           "pci"
@@ -2817,7 +2838,7 @@
           },
           {
             "type": "mem",
-            "base": 4267704320,
+            "base": 2165309440,
             "range": 16384,
             "enabled": true,
             "access": "read_write",
@@ -2826,7 +2847,7 @@
         ],
         "detail": {
           "function": 0,
-          "command": 1287,
+          "command": 1031,
           "header_type": 0,
           "secondary_bus": 0,
           "irq": 22,
@@ -2922,9 +2943,9 @@
           "name": "Multi-bit",
           "value": 6
         },
-        "max_size": "0xfa0000",
+        "max_size": "0x1f40000",
         "error_handle": 65534,
-        "slots": 1
+        "slots": 2
       }
     ],
     "memory_array_mapped_address": [
@@ -2939,7 +2960,7 @@
         "handle": 4865,
         "array_handle": 4096,
         "start_address": "0x100000000",
-        "end_address": "0x468000000",
+        "end_address": "0x850000000",
         "part_width": 1
       }
     ],
@@ -2954,7 +2975,34 @@
         "error_handle": 65534,
         "width": 0,
         "ecc_bits": 0,
-        "size": 16384000,
+        "size": 16777216,
+        "form_factor": {
+          "hex": "0009",
+          "name": "DIMM",
+          "value": 9
+        },
+        "set": 0,
+        "memory_type": {
+          "hex": "0007",
+          "name": "RAM",
+          "value": 7
+        },
+        "memory_type_details": [
+          "Other"
+        ],
+        "speed": 0
+      },
+      {
+        "handle": 4353,
+        "location": "DIMM 1",
+        "bank_location": "",
+        "manufacturer": "QEMU",
+        "part_number": "",
+        "array_handle": 4096,
+        "error_handle": 65534,
+        "width": 0,
+        "ecc_bits": 0,
+        "size": 15990784,
         "form_factor": {
           "hex": "0009",
           "name": "DIMM",
