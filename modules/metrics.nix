@@ -148,6 +148,9 @@ in
     environmentFile = config.clan.core.vars.generators.gatus.files.env_file.path;
     # The topic is substituted at start, so the checker sees a placeholder.
     checkConfig = false;
+    # A single instance: no HA gossip. With it, 0.35 exits at start on a host
+    # without a private IP to advertise (formenos has only its public /32).
+    extraFlags = [ "--cluster.listen-address=" ];
     configuration = {
       route = {
         receiver = "ntfy-warn";
