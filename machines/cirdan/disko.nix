@@ -1,7 +1,7 @@
 # ---
 # schema = "single-disk"
 # [placeholders]
-# mainDisk = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_131521962" 
+# mainDisk = "/dev/sda"
 # ---
 # This file was automatically generated!
 # CHANGING this configuration requires wiping and reinstalling the machine
@@ -14,7 +14,9 @@
     disk = {
       main = {
         name = "main-a208afa97e4142e26046a07794597c12";
-        device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_131521962";
+        # A Hetzner Cloud server's one disk (redundant on the host): /dev/sda on
+        # every one, so a move to a new server needs no new disk id (2026-12-08).
+        device = "/dev/sda";
         type = "disk";
         content = {
           type = "gpt";
