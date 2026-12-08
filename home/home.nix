@@ -403,7 +403,8 @@
       enable = true;
       flavor = "mocha";
       starship.enable = true;
-      kitty.enable = true;
+      # kitty switches between Mocha and Latte itself, see programs/kitty.nix.
+      kitty.enable = false;
       gtk.icon.enable = true;
       fzf.enable = true;
       bat.enable = true;

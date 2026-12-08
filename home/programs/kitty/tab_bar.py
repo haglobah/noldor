@@ -8,12 +8,14 @@ import termios
 from collections import Counter
 
 IDLE, RUNNING, BLOCKED = "idle", "running", "blocked"
-# Bold SGR and text per state, in Catppuccin Mocha colors. Blocked is a
-# badge: base-colored "!" on red, since terminal cells cannot have borders.
+# Bold SGR and text per state, in palette colors so they follow the light or
+# dark theme (see *-theme.auto.conf in kitty.nix). Blocked is a badge:
+# reversed red is a background-colored "!" on red, since terminal cells
+# cannot have borders.
 ICONS = {
-    IDLE: ("1;38:2:166:227:161", "○"),
-    RUNNING: ("1;38:2:250:179:135", "▶"),
-    BLOCKED: ("1;38:2:30:30:46;48:2:243:139:168", " ! "),
+    IDLE: ("1;32", "○"),
+    RUNNING: ("1;33", "▶"),
+    BLOCKED: ("1;7;31", " ! "),
 }
 # Claude Code prefixes its title with ✳ while it waits for input
 # and with a spinner character while it works.
@@ -24,8 +26,8 @@ CLAUDE_STATE_VAR = "claude_state"
 # Codex leads its title with its run state, see tui.terminal_title in
 # pkgs/codex. It shows "Working" during approval prompts too.
 CODEX_READY_PREFIX = "Ready | "
-# Catppuccin Mocha overlay2, the inactive tab color, without bold.
-BRANCH_SGR = "22;38:2:147:153:178"
+# Bright black (Catppuccin surface2/subtext0), without bold.
+BRANCH_SGR = "22;90"
 
 
 def majority_cwd(cwds, active_cwd):
@@ -99,9 +101,9 @@ def format_title(label, num_windows, state, branch=None):
     The vertical tab bar shows the branch line (tab_title_max_lines 2).
     """
     sgr, icon = ICONS[state]
-    title = f"{label} {num_windows} \x1b[{sgr}m{icon}\x1b[22;39;49m"
+    title = f"{label} {num_windows} \x1b[{sgr}m{icon}\x1b[22;27;39;49m"
     if branch:
-        title += f"\n\x1b[{BRANCH_SGR}m{branch}\x1b[22;39;49m"
+        title += f"\n\x1b[{BRANCH_SGR}m{branch}\x1b[22;27;39;49m"
     return title
 
 

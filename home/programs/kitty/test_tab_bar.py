@@ -162,19 +162,19 @@ def test_empty_tab_is_idle():
     assert tab_state([]) == IDLE
 
 
-RED_BADGE = "\x1b[1;38:2:30:30:46;48:2:243:139:168m"
-ORANGE = "\x1b[1;38:2:250:179:135m"
-GREEN = "\x1b[1;38:2:166:227:161m"
-RESET = "\x1b[22;39;49m"
-GRAY = "\x1b[22;38:2:147:153:178m"
+RED_BADGE = "\x1b[1;7;31m"
+YELLOW = "\x1b[1;33m"
+GREEN = "\x1b[1;32m"
+RESET = "\x1b[22;27;39;49m"
+GRAY = "\x1b[22;90m"
 
 
 def test_blocked_tab_keeps_tab_color_and_ends_in_exclamation_mark_badge():
     assert format_title("noldor", 2, BLOCKED) == f"noldor 2 {RED_BADGE} ! {RESET}"
 
 
-def test_running_tab_shows_orange_triangle():
-    assert format_title("ht", 1, RUNNING) == f"ht 1 {ORANGE}▶{RESET}"
+def test_running_tab_shows_yellow_triangle():
+    assert format_title("ht", 1, RUNNING) == f"ht 1 {YELLOW}▶{RESET}"
 
 
 def test_idle_tab_shows_green_circle():

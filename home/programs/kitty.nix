@@ -8,6 +8,34 @@ let
   slashCommand =
     cmd:
     "launch --type=background --allow-remote-control sh -c 'kitten @ send-key ctrl+l; kitten @ send-text /${cmd}; sleep 0.2; kitten @ send-key enter'";
+
+  # kitty follows the desktop color scheme (GNOME color-scheme, via the portal)
+  # with these files. It parses them as colors only (no include) and resets
+  # every color to kitty's defaults first, so each file carries the whole
+  # palette plus the tab bar: plain text tabs on the terminal background,
+  # the active one bold in the text color, the rest in overlay2.
+  catppuccin =
+    flavor: tabs:
+    builtins.readFile "${pkgs.kitty-themes}/share/kitty-themes/themes/Catppuccin-${flavor}.conf"
+    + ''
+
+      tab_bar_background ${tabs.base}
+      tab_bar_margin_color ${tabs.base}
+      active_tab_foreground ${tabs.active}
+      active_tab_background ${tabs.base}
+      inactive_tab_foreground ${tabs.inactive}
+      inactive_tab_background ${tabs.base}
+    '';
+  mocha = catppuccin "Mocha" {
+    base = "#1E1E2E";
+    active = "#FFFFFF";
+    inactive = "#9399B2";
+  };
+  latte = catppuccin "Latte" {
+    base = "#EFF1F5";
+    active = "#4C4F69";
+    inactive = "#7C7F93";
+  };
 in
 {
   # Custom kitten; tests: nix run nixpkgs#python3Packages.pytest -- home/programs/kitty
@@ -16,6 +44,10 @@ in
   # Provides draw_title() for {custom} in the tab title template.
   xdg.configFile."kitty/tab_bar.py".source = ./kitty/tab_bar.py;
   xdg.configFile."kitty/tab_bar_refresh.py".source = ./kitty/tab_bar_refresh.py;
+  xdg.configFile."kitty/dark-theme.auto.conf".text = mocha;
+  xdg.configFile."kitty/light-theme.auto.conf".text = latte;
+  # GNOME reports its light style ("Default") as no preference.
+  xdg.configFile."kitty/no-preference-theme.auto.conf".text = latte;
   # Called by Claude Code hooks in ~/.claude/settings.json (not Nix-managed).
   home.file.".claude/hooks/kitty-state.sh".source = pkgs.writeShellScript "claude-kitty-state" ''
     PATH=${config.programs.kitty.package}/bin:$PATH
@@ -38,21 +70,14 @@ in
       # Vertical so that all tabs fit; a horizontal bar cuts off tabs past its width.
       tab_bar_edge = "left";
       tab_title_max_lines = 2;
-      # Plain text tabs on the terminal background: full white for the active tab,
-      # gray for the rest (Catppuccin Mocha colors; these override the theme include).
+      # Tab colors are in the *-theme.auto.conf files above.
       tab_bar_style = "separator";
       # Left/right of the bar for a vertical bar (outer inner, in pts).
       tab_bar_margin_height = "4 2";
       # Above/below the bar for a vertical bar.
       tab_bar_margin_width = 8;
-      tab_bar_background = "#1E1E2E";
-      tab_bar_margin_color = "#1E1E2E";
       active_tab_font_style = "bold";
       inactive_tab_font_style = "normal";
-      active_tab_foreground = "#FFFFFF";
-      active_tab_background = "#1E1E2E";
-      inactive_tab_foreground = "#9399B2";
-      inactive_tab_background = "#1E1E2E";
       # This is for enabling a global visual bell. However, this doesn't seem to work (only makes the screen brighter, not less bright again)
       # enable_audio_bell = "no";
       # visual_bell_duration = 0;
