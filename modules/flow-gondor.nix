@@ -26,7 +26,7 @@ in
     sync = {
       instance = "gondor";
       # cirdan's address from the clan inventory; its sshd is behind sslh on 443.
-      peer = "cirdan=ssh://beat@2.29.126.128:443${checkout}/data/core/repo.git";
+      peer = "cirdan=ssh://beat@5.222.101.255:443${checkout}/data/core/repo.git";
     };
   };
 

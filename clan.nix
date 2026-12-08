@@ -25,7 +25,7 @@ in
     # Hetzner CX43 in hel1, default project (not aule's: aule's token can
     # delete every server in its project). sslh on 443 like orthanc.
     cirdan = {
-      deploy.targetHost = "root@2.29.126.128:443";
+      deploy.targetHost = "root@5.222.101.255:443";
       tags = [ "server" ];
     };
     gondor = {
