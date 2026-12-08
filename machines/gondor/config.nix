@@ -62,6 +62,9 @@
     # 0x4 disables DSC (experiment): the Studio Display ran 5K@60 at 10 bpc
     # with DSC and kept dropping its DP link; 8 bpc fits HBR3 x4 uncompressed.
     "amdgpu.dcdebugmask=0x414"
+    # Log Thunderbolt tunnel setup/teardown and DP adapter unplugs, to see
+    # whether the Studio Display or the host drops the link first.
+    "thunderbolt.dyndbg=+p"
   ];
 
   # Networking

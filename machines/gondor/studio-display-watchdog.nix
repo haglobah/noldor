@@ -7,6 +7,11 @@
 # (thunderbolt.host_reset defaults to on), which the display takes as a
 # replug. This watches for "attached over Thunderbolt but no Apple EDID on any
 # connected connector" and does that reset, backing off while it keeps failing.
+#
+# It also logs every change in how the display is linked: two connectors means
+# the tiled two-stream mode a fresh plug brings up, one means the single-stream
+# 5K it comes back in after a reset. Each carries amdgpu's link_settings (lane
+# count, link rate: 0x14 HBR2, 0x1e HBR3), to tell whether drops follow a mode.
 { pkgs, ... }:
 let
   watchdog = pkgs.writeShellApplication {
@@ -40,8 +45,37 @@ let
         return 1
       }
 
+      # One line per connected Apple connector: name and its link settings.
+      link_state() {
+        local connector name settings dir
+        for connector in /sys/class/drm/card*-DP-*; do
+          [[ "$(cat "$connector/status" 2>/dev/null)" == connected ]] || continue
+          [[ "$(od -An -tx1 -j8 -N2 "$connector/edid" 2>/dev/null | tr -d ' ')" == 0610 ]] || continue
+          name=''${connector##*/}
+          name=''${name#card*-}
+          settings="no link_settings"
+          for dir in /sys/kernel/debug/dri/*/"$name"; do
+            [[ -r "$dir/link_settings" ]] || continue
+            settings=$(tr -s ' \n' ' ' < "$dir/link_settings")
+            break
+          done
+          echo "$name: $settings"
+        done
+      }
+
+      last_state=""
       dark_since=""
       while sleep 5; do
+        state=$(link_state)
+        if [[ "$state" != "$last_state" ]]; then
+          if [[ -z "$state" ]]; then
+            echo "Studio Display link: none"
+          else
+            echo "Studio Display link: $(grep -c . <<< "$state") connector(s)"
+            echo "$state"
+          fi
+          last_state=$state
+        fi
         if ! host=$(display_host) || has_picture; then
           dark_since=""
           backoff=30
