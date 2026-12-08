@@ -3,8 +3,8 @@
 # its name, so its vars come along: host key, machine age key, backup key,
 # GitHub key. Run from gondor in the noldor checkout, in this order:
 #
-#   scripts/move-cirdan.sh hardware NEW_IP  # facter.json + its disks; disko.nix then gets written for them
-#   scripts/move-cirdan.sh install NEW_IP   # NixOS on it, the apps held stopped
+#   scripts/move-cirdan.sh install NEW_IP   # NixOS on it (any image: it kexecs into the installer,
+#                                           # which writes facter.json), the apps held stopped
 #   scripts/move-cirdan.sh copy NEW_IP      # while the old one runs; repeat as often as you like
 #   scripts/move-cirdan.sh cutover NEW_IP   # old apps stopped, last copy, new one rebooted with the data
 #   (DNS: the six A records to NEW_IP)
@@ -50,22 +50,15 @@ copy() {
 }
 
 case $cmd in
-  hardware)
-    need_new
-    nix run .#clan-cli -- machines update-hardware-config cirdan --target-host "root@$NEW" --host-key-check none --yes
-    ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "root@$NEW" \
-      'lsblk -d -o NAME,SIZE,MODEL,TYPE; ls -l /dev/disk/by-id/ | grep -v part'
-    echo "Next: disko.nix for these disks (machines/cirdan/disko.nix), then: $0 install $NEW"
-    ;;
   install)
     need_new
     nix run .#clan-cli -- machines install cirdan --target-host "root@$NEW" \
-      --update-hardware-config none --host-key-check none --yes
+      --update-hardware-config nixos-facter --host-key-check none --yes
     # The rescue system's host key is gone; the new one is cirdan's.
     ssh-keygen -R "$NEW" >/dev/null 2>&1 || true
     until ssh_new true 2>/dev/null; do sleep 5; done
     hold ssh_new
-    echo "Installed and held. Next: $0 copy $NEW"
+    echo "Installed and held. Commit and push machines/cirdan/facter.json, then: $0 copy $NEW"
     ;;
   copy)
     need_new
@@ -91,7 +84,7 @@ MSG
     echo "Old cirdan powered off. Delete it at Hetzner after a few days."
     ;;
   *)
-    sed -n '2,15p' "$0" >&2
+    sed -n '2,14p' "$0" >&2
     exit 2
     ;;
 esac
