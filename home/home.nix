@@ -256,7 +256,6 @@
           clock-format = "24h";
           clock-show-date = true;
           clock-show-seconds = true;
-          color-scheme = "prefer-dark";
           # Chrome follows this key as prefers-reduced-motion; a stray GUI
           # toggle once disabled it, so pin it declaratively.
           enable-animations = true;
