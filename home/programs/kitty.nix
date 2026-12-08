@@ -13,10 +13,10 @@ let
   # with these files. It parses them as colors only (no include) and resets
   # every color to kitty's defaults first, so each file carries the whole
   # palette plus the tab bar: plain text tabs on the terminal background,
-  # the active one bold in the text color, the rest in overlay2.
-  catppuccin =
-    flavor: tabs:
-    builtins.readFile "${pkgs.kitty-themes}/share/kitty-themes/themes/Catppuccin-${flavor}.conf"
+  # the active one bold in the text color, the rest dimmer.
+  theme =
+    name: tabs:
+    builtins.readFile "${pkgs.kitty-themes}/share/kitty-themes/themes/${name}.conf"
     + ''
 
       tab_bar_background ${tabs.base}
@@ -26,15 +26,16 @@ let
       inactive_tab_foreground ${tabs.inactive}
       inactive_tab_background ${tabs.base}
     '';
-  mocha = catppuccin "Mocha" {
+  dark = theme "Catppuccin-Mocha" {
     base = "#1E1E2E";
     active = "#FFFFFF";
     inactive = "#9399B2";
   };
-  latte = catppuccin "Latte" {
-    base = "#EFF1F5";
-    active = "#4C4F69";
-    inactive = "#7C7F93";
+  # Catppuccin Latte's pastels were unreadable in sunlight.
+  light = theme "GitHub_Light_High_Contrast" {
+    base = "#FFFFFF";
+    active = "#0E1116";
+    inactive = "#4B535D";
   };
 in
 {
@@ -44,10 +45,10 @@ in
   # Provides draw_title() for {custom} in the tab title template.
   xdg.configFile."kitty/tab_bar.py".source = ./kitty/tab_bar.py;
   xdg.configFile."kitty/tab_bar_refresh.py".source = ./kitty/tab_bar_refresh.py;
-  xdg.configFile."kitty/dark-theme.auto.conf".text = mocha;
-  xdg.configFile."kitty/light-theme.auto.conf".text = latte;
+  xdg.configFile."kitty/dark-theme.auto.conf".text = dark;
+  xdg.configFile."kitty/light-theme.auto.conf".text = light;
   # GNOME reports its light style ("Default") as no preference.
-  xdg.configFile."kitty/no-preference-theme.auto.conf".text = latte;
+  xdg.configFile."kitty/no-preference-theme.auto.conf".text = light;
   # Called by Claude Code hooks in ~/.claude/settings.json (not Nix-managed).
   home.file.".claude/hooks/kitty-state.sh".source = pkgs.writeShellScript "claude-kitty-state" ''
     PATH=${config.programs.kitty.package}/bin:$PATH

@@ -401,12 +401,38 @@
       autoEnable = true;
       enable = true;
       flavor = "mocha";
-      starship.enable = true;
-      # kitty switches between Mocha and Latte itself, see programs/kitty.nix.
+      # kitty switches between a dark and a light theme itself, see
+      # programs/kitty.nix. Terminal tools keep their default ANSI colors,
+      # so they follow kitty's palette; Mocha hex colors were unreadable on
+      # the light background.
       kitty.enable = false;
+      starship.enable = false;
+      fish.enable = false;
+      eza.enable = false;
+      vivid.enable = false;
+      fzf.enable = false;
+      bat.enable = false;
+      delta.enable = false;
+      btop.enable = false;
+      bottom.enable = false;
+      lazygit.enable = false;
+      gitui.enable = false;
+      glamour.enable = false;
+      atuin.enable = false;
+      helix.enable = false;
+      nvim.enable = false;
+      yazi.enable = false;
+      tmux.enable = false;
+      zellij.enable = false;
+      lsd.enable = false;
+      broot.enable = false;
+      television.enable = false;
+      skim.enable = false;
+      micro.enable = false;
+      gh-dash.enable = false;
+      k9s.enable = false;
+      opencode.enable = false;
       gtk.icon.enable = true;
-      fzf.enable = true;
-      bat.enable = true;
       # Disable cause rebuilds all the time for ages
       # cursors.enable = true;
     };
