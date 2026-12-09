@@ -18,7 +18,10 @@ let
     name = "studio-display-watchdog";
     runtimeInputs = [ pkgs.coreutils ];
     text = ''
-      grace=15 # seconds dark before acting; covers resume and normal replugs
+      # Seconds dark before acting. When the display re-offers its DP OUT
+      # adapters on its own it does so within a second, and a resume or a
+      # replug brings the picture back within a few seconds.
+      grace=3
       backoff=30
 
       # Prints the PCI address of the USB4 host the display hangs off, if attached.
@@ -56,7 +59,7 @@ let
           settings="no link_settings"
           for dir in /sys/kernel/debug/dri/*/"$name"; do
             [[ -r "$dir/link_settings" ]] || continue
-            settings=$(tr -s ' \n' ' ' < "$dir/link_settings")
+            settings=$(tr -d '\0' < "$dir/link_settings" | tr -s ' \n' ' ')
             break
           done
           echo "$name: $settings"
@@ -65,7 +68,7 @@ let
 
       last_state=""
       dark_since=""
-      while sleep 5; do
+      while sleep 1; do
         state=$(link_state)
         if [[ "$state" != "$last_state" ]]; then
           if [[ -z "$state" ]]; then
