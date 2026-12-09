@@ -15,9 +15,37 @@
 // humane-desktop://open?url=<the site's callback>: the system starts
 // frameless-app with it, and the site's window loads the callback, where its
 // pending sign-in waits.
-const { app, BrowserWindow, Menu, Notification, session, shell } = require("electron")
+//
+// A page of the site may ask for Chromium's trace (preload.js): from its
+// first ask, tracing runs in a ring buffer (renderer, GPU, display); on a
+// freeze the page gets the buffer's last seconds, gzipped, at most one in
+// TRACE_EVERY_MS. Flow does, to tell a starved main thread from its own work.
+const { app, BrowserWindow, Menu, Notification, contentTracing, ipcMain, session, shell } = require("electron")
 const fs = require("node:fs")
+const os = require("node:os")
 const path = require("node:path")
+const zlib = require("node:zlib")
+
+const TRACE = {
+  recording_mode: "record-continuously",
+  trace_buffer_size_in_kb: 64 * 1024,
+  included_categories: [
+    "toplevel",
+    "input",
+    "benchmark",
+    "devtools.timeline",
+    "disabled-by-default-devtools.timeline",
+    "disabled-by-default-devtools.timeline.frame",
+    "blink",
+    "cc",
+    "gpu",
+    "viz",
+    "ui",
+    "v8.execute",
+    "renderer.scheduler",
+  ],
+}
+const TRACE_EVERY_MS = 4 * 60 * 1000
 
 const ACCOUNTS = new URL(process.env.FRAMELESS_ACCOUNTS_URL || "https://accounts.humane.tools").origin
 const AUTHORIZE_PATH = "/api/auth/oauth2/authorize"
@@ -115,6 +143,31 @@ else {
       frame: false,
       backgroundColor: background,
       webPreferences: { preload: path.join(__dirname, "preload.js") },
+    })
+    let tracing = null
+    let tracedAt = 0
+    const startTracing = () =>
+      (tracing = contentTracing.startRecording(TRACE).then(
+        () => true,
+        () => ((tracing = null), false),
+      ))
+    ipcMain.handle("frameless:watch-freezes", (event) => (own(event.senderFrame?.url) ? (tracing ?? startTracing()) : false))
+    ipcMain.handle("frameless:freeze-trace", async (event) => {
+      if (!own(event.senderFrame?.url) || !tracing || Date.now() - tracedAt < TRACE_EVERY_MS) return null
+      tracedAt = Date.now()
+      if (!(await tracing)) return null
+      const file = path.join(os.tmpdir(), `frameless-trace-${process.pid}-${tracedAt}.json`)
+      try {
+        await contentTracing.stopRecording(file)
+      } finally {
+        startTracing()
+      }
+      try {
+        const json = await fs.promises.readFile(file)
+        return await new Promise((resolve, reject) => zlib.gzip(json, (e, gz) => (e ? reject(e) : resolve(gz))))
+      } finally {
+        fs.rmSync(file, { force: true })
+      }
     })
     win.webContents.setWindowOpenHandler(({ url }) => {
       if (own(url)) return { action: "allow" }
