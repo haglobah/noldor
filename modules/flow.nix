@@ -63,6 +63,10 @@ in
     isNormalUser = true;
     inherit home;
     shell = pkgs.fish;
+    # hotlustre's dev servers and jobs are units of user@1000: without
+    # lingering, logind stops them all when the last ssh session ends
+    # (2026-12-09: the new cirdan had lost the imperative enable-linger).
+    linger = true;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILD4jhHznn3K7uZGhNTu3En3vDyiLmbColfok2Qm/MKS beat@gondor"
     ];
