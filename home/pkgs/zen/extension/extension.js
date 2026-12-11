@@ -1,12 +1,15 @@
 // Zen mode: Super+Z blurs and freezes every window but the focused one, blocks window
-// switching and mutes notification banners. Ctrl+Alt+Super+Escape ends it.
+// switching, mutes notification banners and says so in the top bar.
+// Ctrl+Alt+Super+Escape or a click on that notice ends it.
 // Closing the zen window or disabling the extension ends it too.
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Gio from 'gi://Gio';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
@@ -34,6 +37,15 @@ const BLURRED_TYPES = [
 
 const EFFECT = 'zen-blur';
 const SNAPSHOT = 'zen-snapshot';
+const INDICATOR = 'zen';
+
+// '<Primary><Alt><Super>Escape' => 'Ctrl+Alt+Super+Esc'
+function describeAccelerator(accelerator) {
+    const names = {Primary: 'Ctrl', Control: 'Ctrl', Escape: 'Esc'};
+    return (accelerator ?? '')
+        .replace(/<(\w+)>/g, (m, modifier) => `${names[modifier] ?? modifier}+`)
+        .replace(/\w+$/, key => names[key] ?? key);
+}
 
 // run-or-raise grabs its shortcuts as accelerators, which the keybinding
 // filter cannot tell apart from media keys. Zen blocks its signal handler.
@@ -68,6 +80,25 @@ class Zen {
         for (const method of ['show', 'toggle', 'showApps'])
             this._injections.overrideMethod(Main.overview, method, () => () => {});
 
+        // A top bar notice that zen is on and how to leave it; clicking it leaves.
+        this._indicator = new PanelMenu.Button(0.0, 'Zen', true);
+        const leave = describeAccelerator(settings.get_strv('exit-zen')[0]);
+        this._indicator.add_child(new St.Label({
+            text: leave ? `Zen · ${leave} to leave` : 'Zen',
+            y_align: Clutter.ActorAlign.CENTER,
+        }));
+        Main.panel.addToStatusArea(INDICATOR, this._indicator, 1, 'center');
+        this._indicator.connect('button-press-event', () => {
+            onEnd();
+            return Clutter.EVENT_STOP;
+        });
+        this._indicator.connect('touch-event', (actor, event) => {
+            if (event.type() !== Clutter.EventType.TOUCH_BEGIN)
+                return Clutter.EVENT_PROPAGATE;
+            onEnd();
+            return Clutter.EVENT_STOP;
+        });
+
         const notifications = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
         if (notifications.get_boolean('show-banners')) {
             settings.set_boolean('banners-muted', true);
@@ -76,6 +107,7 @@ class Zen {
     }
 
     destroy() {
+        this._indicator.destroy();
         unmuteBanners(this._settings);
         this._injections.clear();
         this._resumeRunOrRaise();

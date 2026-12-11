@@ -99,6 +99,7 @@ pkgs.testers.runNixOSTest {
                   a.get_children().every(c => c.name === 'zen-snapshot' || c.opacity === 0)])),
               unredirectInhibits: global.zenUnredirectInhibits ?? 0,
               overview: Main.overview.visible,
+              indicator: Main.panel.statusArea['zen']?.get_first_child()?.text ?? null,
               banners: new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'})
                   .get_boolean('show-banners'),
           })""")
@@ -133,12 +134,14 @@ pkgs.testers.runNixOSTest {
 
       def in_zen(s):
           # Direct scanout of a fullscreen window would skip its blur.
-          return (s["blurred"].get("beta") and not s["blurred"].get("alpha")
+          return (s["indicator"] == "Zen · Ctrl+Alt+Super+Esc to leave"
+                  and s["blurred"].get("beta") and not s["blurred"].get("alpha")
                   and s["frozen"].get("beta") and not s["frozen"].get("alpha")
                   and s["unredirectInhibits"] == 1)
 
       def no_blur(s):
-          return (not any(s["blurred"].values()) and not any(s["frozen"].values())
+          return (s["indicator"] is None
+                  and not any(s["blurred"].values()) and not any(s["frozen"].values())
                   and s["unredirectInhibits"] == 0)
 
       with subtest("GNOME starts with the extensions enabled"):
@@ -175,7 +178,7 @@ pkgs.testers.runNixOSTest {
           activate("alpha")
           wait_for(focus_is("alpha"), "alpha")
 
-      with subtest("Super+Z blurs and freezes every window but the focused one"):
+      with subtest("Super+Z blurs and freezes every window but the focused one and shows a notice in the top bar"):
           press(enter)
           wait_for(in_zen, "zen")
           assert not state()["banners"], "banners stay on in zen"
@@ -210,6 +213,23 @@ pkgs.testers.runNixOSTest {
           press("meta_l-b")
           wait_for(focus_is("beta"), "run-or-raise after zen")
           activate("alpha")
+          wait_for(focus_is("alpha"), "alpha")
+
+      with subtest("Clicking the top bar notice ends zen"):
+          press(enter)
+          wait_for(in_zen, "zen")
+          js("""(() => {
+              const Clutter = imports.gi.Clutter;
+              const [x, y] = Main.panel.statusArea['zen'].get_transformed_position();
+              const pointer = global.stage.context.get_backend().get_default_seat()
+                  .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+              const now = GLib.get_monotonic_time();
+              pointer.notify_absolute_motion(now, x + 5, y + 5);
+              pointer.notify_button(now, Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+              pointer.notify_button(now, Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+          })()""")
+          wait_for(no_blur, "zen to end")
+          assert state()["banners"], "banners stay off after zen"
           wait_for(focus_is("alpha"), "alpha")
 
       with subtest("Closing the zen window ends zen"):
