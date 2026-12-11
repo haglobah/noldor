@@ -264,7 +264,7 @@
     "claude-code-bin": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-voXxBdl8K8O9KhQ1itOOB3kJa2MBe2H+Z9RABh4rX84=",
+        "narHash": "sha256-hmScJmarhYcZC8h6FoA3pSPeDhssnKNc/TjIsRsmv7g=",
         "type": "tarball",
         "url": "https://github.com/anthropics/claude-code/releases/latest/download/claude-linux-x64.tar.gz"
       },
@@ -276,7 +276,7 @@
     "claude-code-version": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-98A6S2kM4IcNd+SoUChlxHq+Ad2Id6BYi86c/kKP+js=",
+        "narHash": "sha256-Y+PAV5XyyQfWqs95IP3wkPGCgdDIoNPAHTBOgujSmvE=",
         "type": "file",
         "url": "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/latest"
       },
@@ -288,8 +288,8 @@
     "codex-bin": {
       "flake": false,
       "locked": {
-        "lastModified": 1796344800,
-        "narHash": "sha256-POklrttR0QThgLKw7S0464fz6wme2tyGrv2YlG1anDY=",
+        "lastModified": 1796960915,
+        "narHash": "sha256-XvidM3FILSblLtmmACbGVv1MFWvxba+41WHzKTGk6Hw=",
         "type": "tarball",
         "url": "https://github.com/openai/codex/releases/latest/download/codex-package-x86_64-unknown-linux-musl.tar.gz"
       },
@@ -490,11 +490,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1796748896,
-        "narHash": "sha256-L1Kb0YDFZzAg/PPQQ/5HXCWbkJp2aQdSAUI0w8ENP00=",
+        "lastModified": 1796961785,
+        "narHash": "sha256-d7aquyojEJFEDX1B0PjwbhZlKmJeKLWUIorGU0WNCR0=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "31ca1a580afe0feb79f62f11f83bd5c6bbaf6763",
+        "rev": "af09d3713783c244a094baf73a998729b3f03af4",
         "type": "gitlab"
       },
       "original": {
@@ -878,11 +878,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796710576,
-        "narHash": "sha256-CtXp+8J+20o1ujJIWB8DDrRlKYeEKhdS8BHajrOI93E=",
+        "lastModified": 1796790674,
+        "narHash": "sha256-QaGnMLLsQ5OAAZmbvCPVN3gzJbgQKctlXnc/ObujPvY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "8eb1f6c4d3ab977a0d154dd4f057cdebefaacc1e",
+        "rev": "24e60be4c1e46ad242ef55631be1eabcb5f4065e",
         "type": "github"
       },
       "original": {
@@ -939,11 +939,11 @@
         "portless": "portless"
       },
       "locked": {
-        "lastModified": 1796764764,
-        "narHash": "sha256-r+JVvaqThx0h7b/aHs5hPWW6rRDNwaTiQlPNBz0peGk=",
+        "lastModified": 1796843007,
+        "narHash": "sha256-eZuAWghJ0DJOhNDMZu5iKH5T4GzmBBjl50TBmDXm9EY=",
         "ref": "refs/heads/main",
-        "rev": "fcecd1dd855dbc51fcf06801f12e924c28893b48",
-        "revCount": 1122,
+        "rev": "c91485aa763357bc83f3bbfc2249a84d1776851d",
+        "revCount": 1132,
         "type": "git",
         "url": "ssh://git@github.com/haglobah/ht.git"
       },
@@ -981,11 +981,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796682722,
-        "narHash": "sha256-FI3c+i5BoDun5RAau5B2UBN7LSO9jfOPNPmHcq51Tio=",
+        "lastModified": 1796853652,
+        "narHash": "sha256-iMJKbyPF03DAGEa2XjKEcKIcf78ra2oQtdpSZrAEUBk=",
         "owner": "numtide",
         "repo": "iets",
-        "rev": "be6a2f93510e8aed5506ede6c89391dafe15372b",
+        "rev": "1e5aae36bbc046f0d4086df95aea6ef60da50c3a",
         "type": "github"
       },
       "original": {
@@ -1002,11 +1002,11 @@
         "portless": "portless_2"
       },
       "locked": {
-        "lastModified": 1796595957,
-        "narHash": "sha256-gim0zNLQQmissauNdzeboXkGF4JkL4QfNjUa4uZidfg=",
+        "lastModified": 1796782975,
+        "narHash": "sha256-rroMnThA+nEcmGssmwFP4XxZftVhYQEDrXQfca7EYrM=",
         "ref": "refs/heads/main",
-        "rev": "63cfcf554e7e7bf9aab0932f8f955a43f23af0b1",
-        "revCount": 418,
+        "rev": "7cdfad67aee354d9c35122de6127ac66a8c1bd13",
+        "revCount": 427,
         "type": "git",
         "url": "ssh://git@github.com/haglobah/media-inbox.git"
       },
@@ -1065,11 +1065,11 @@
         "qmd": "qmd"
       },
       "locked": {
-        "lastModified": 1796524259,
-        "narHash": "sha256-7cB0Gv3dazOUUdHfAgy51F0I5RDXSZlP4JlwLK/Pbfc=",
+        "lastModified": 1796964826,
+        "narHash": "sha256-G2GQHL7EK7/GdQCq8etYdJLS277MXKwNiE5MNVoCSeA=",
         "owner": "openclaw",
         "repo": "nix-openclaw",
-        "rev": "90af261b3b785e66c8855f48576fdedc8ec1d2e2",
+        "rev": "732a5ca9b8fd0ebc31ecef8c19ca1f848436a0b4",
         "type": "github"
       },
       "original": {
@@ -1284,11 +1284,11 @@
     },
     "nixpkgs_12": {
       "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
         "type": "github"
       },
       "original": {
@@ -1612,11 +1612,11 @@
         "nixpkgs": "nixpkgs_15"
       },
       "locked": {
-        "lastModified": 1796765086,
-        "narHash": "sha256-NFgXKfCBmktfJGGgptR5hBr1QFw4CpM0cOS+zPkWuwo=",
+        "lastModified": 1796776220,
+        "narHash": "sha256-fIKPMx70lk8b5lEF14XaBysOJVUcZryzmbihphyKEI8=",
         "ref": "main",
-        "rev": "7edb54cce71a55cd0d80b7803f011724fed13d8e",
-        "revCount": 165,
+        "rev": "24d438135aedf14fff7ec43a81d91d74bf3274e5",
+        "revCount": 166,
         "type": "git",
         "url": "ssh://git@github.com/haglobah/pushout.git"
       },

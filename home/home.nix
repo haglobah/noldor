@@ -134,7 +134,23 @@
           package = obsidian;
           application = "obsidian";
         })
-        discord
+        # Discord 1.0.171 runs its new updater on Linux, which looks for
+        # modules under <host>/modules/<name>-<version> and so misses the
+        # unversioned store modules nixpkgs ships: it dies at launch on
+        # "Cannot find module 'discord_desktop_core'". Pointing
+        # localModulesRoot at them and turning the updater off brings back
+        # the old loader. Drop this once nixpkgs fixes the package.
+        (discord.override {
+          unwrappedDiscord = discord.unwrappedDiscord.overrideAttrs (old: {
+            postInstall = (old.postInstall or "") + ''
+              info=$out/opt/Discord/resources/build_info.json
+              ${lib.getExe jq} --arg root "$out/opt/Discord/modules" \
+                '. + {localModulesRoot: $root, disableUpdater: true}' \
+                "$info" > "$info.tmp"
+              mv "$info.tmp" "$info"
+            '';
+          });
+        })
         (pkgs.callPackage ./pkgs/keyring-gated { } {
           package = signal-desktop;
           application = "Signal";
