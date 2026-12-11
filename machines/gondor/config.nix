@@ -342,6 +342,14 @@
     ACTION=="add|bind", SUBSYSTEM=="pci", ATTR{class}=="0x0c0340", ATTR{power/control}="on"
     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x1022", ATTR{device}=="0x14ef", ATTR{power/control}="on"
     ACTION=="add", SUBSYSTEM=="thunderbolt", ENV{DEVTYPE}=="thunderbolt_device", ATTR{power/control}="on"
+    # The display's own USB side: its two hubs (8013, 8014) and the function
+    # carrying speakers, camera and the brightness control (1114/1116/1118).
+    # That function autosuspends after 2 s, and waking it makes the display
+    # pull HPD on both DP outputs about 0.2 s later: the journal shows it after
+    # a brightness shortcut (asdbctl) and after Slack notifications, each time
+    # with nothing else going on. Kept awake, these also hold the xHCI
+    # controller behind them awake, but only while the display is attached.
+    ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05ac", ATTR{idProduct}=="1114|1116|1118|8013|8014", ATTR{power/control}="on"
   '';
 
   # Tailscale
