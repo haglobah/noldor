@@ -2,8 +2,10 @@
 // no title bar, no window controls, no menu. The page drags the window from
 // its `app-region: drag` parts; Super+drag moves it anyway. Each site keeps its
 // own profile (cookies, IndexedDB, its service worker) and one window: opened
-// again, the window comes forward. Links off the site open in the default
-// browser. Reload, devtools and zoom keep their usual keys; every other key is
+// again, the window comes forward. A window the page opens (a page of the
+// site, or a popup it asks for with window.open's features, e.g. Flow's
+// preview and Review windows) is frameless too, and is dressed as the main
+// one. Other links off the site open in the default browser. Reload, devtools and zoom keep their usual keys; every other key is
 // the page's. A download (the page's or one of its frames') goes straight to
 // the Downloads folder, as in Chrome, and a notification says so; a click on
 // it shows the file. Electron's own way, a save dialog, never showed.
@@ -137,13 +139,8 @@ else {
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, done, details) => done(own(details.requestingUrl)))
     session.defaultSession.setPermissionCheckHandler((_wc, _perm, origin) => own(origin))
     saveDownloads(session.defaultSession)
-    win = new BrowserWindow({
-      width: 1600,
-      height: 1000,
-      frame: false,
-      backgroundColor: background,
-      webPreferences: { preload: path.join(__dirname, "preload.js") },
-    })
+    const frameless = { frame: false, backgroundColor: background, webPreferences: { preload: path.join(__dirname, "preload.js") } }
+    win = new BrowserWindow({ width: 1600, height: 1000, ...frameless })
     let tracing = null
     let tracedAt = 0
     const startTracing = () =>
@@ -169,33 +166,39 @@ else {
         fs.rmSync(file, { force: true })
       }
     })
-    win.webContents.setWindowOpenHandler(({ url }) => {
-      if (own(url)) return { action: "allow" }
-      if (isAuthorize(url)) signInInBrowser(url)
-      else shell.openExternal(url)
-      return { action: "deny" }
-    })
     // The page going to the sign-in (a link, a script, its server's redirect): the browser signs in.
     const toBrowser = (event) => {
       if (!event.isMainFrame || !isAuthorize(event.url)) return
       event.preventDefault()
       signInInBrowser(event.url)
     }
-    win.webContents.on("will-navigate", toBrowser)
-    win.webContents.on("will-redirect", toBrowser)
-    win.webContents.on("before-input-event", (event, input) => {
-      if (input.type !== "keyDown") return
-      const mod = input.control || input.meta
-      const key = input.key.toLowerCase()
-      const wc = win.webContents
-      if (key === "f12" || (mod && input.shift && key === "i")) wc.toggleDevTools()
-      else if (key === "f5" || (mod && key === "r")) input.shift ? wc.reloadIgnoringCache() : wc.reload()
-      else if (mod && (key === "=" || key === "+")) wc.setZoomLevel(wc.getZoomLevel() + 0.5)
-      else if (mod && key === "-") wc.setZoomLevel(wc.getZoomLevel() - 0.5)
-      else if (mod && key === "0") wc.setZoomLevel(0)
-      else return
-      event.preventDefault()
-    })
+    // The main window and each one opened from it: what it may open, the
+    // sign-in, the keys.
+    const dress = (w) => {
+      w.webContents.setWindowOpenHandler(({ url, disposition }) => {
+        if (isAuthorize(url)) signInInBrowser(url)
+        else if (own(url) || disposition === "new-window") return { action: "allow", overrideBrowserWindowOptions: frameless }
+        else shell.openExternal(url)
+        return { action: "deny" }
+      })
+      w.webContents.on("did-create-window", dress)
+      w.webContents.on("will-navigate", toBrowser)
+      w.webContents.on("will-redirect", toBrowser)
+      w.webContents.on("before-input-event", (event, input) => {
+        if (input.type !== "keyDown") return
+        const mod = input.control || input.meta
+        const key = input.key.toLowerCase()
+        const wc = w.webContents
+        if (key === "f12" || (mod && input.shift && key === "i")) wc.toggleDevTools()
+        else if (key === "f5" || (mod && key === "r")) input.shift ? wc.reloadIgnoringCache() : wc.reload()
+        else if (mod && (key === "=" || key === "+")) wc.setZoomLevel(wc.getZoomLevel() + 0.5)
+        else if (mod && key === "-") wc.setZoomLevel(wc.getZoomLevel() - 0.5)
+        else if (mod && key === "0") wc.setZoomLevel(0)
+        else return
+        event.preventDefault()
+      })
+    }
+    dress(win)
     win.loadURL(launchedWith && launchedWith.origin === site.origin ? launchedWith.href : site.href)
   })
   app.on("window-all-closed", () => app.quit())
