@@ -5,8 +5,11 @@
 // again, the window comes forward. A window the page opens (a page of the
 // site, or a popup it asks for with window.open's features, e.g. Flow's
 // preview and Review windows) is frameless too, and is dressed as the main
-// one. Other links off the site open in the default browser. Reload, devtools and zoom keep their usual keys; every other key is
-// the page's. A download (the page's or one of its frames') goes straight to
+// one. Other links off the site open in the default browser.
+// `--frameless-window=<url>` opens that page in a window of its own beside
+// the main one (run-or-raise's keys for Flow's preview and Review windows,
+// when there is none). Reload, devtools and zoom keep their usual keys; every
+// other key is the page's. A download (the page's or one of its frames') goes straight to
 // the Downloads folder, as in Chrome, and a notification says so; a click on
 // it shows the file. Electron's own way, a save dialog, never showed.
 //
@@ -67,6 +70,17 @@ const handOffOf = (arg) => {
 }
 const handOffIn = (argv) => argv.map(handOffOf).find(Boolean) ?? null
 
+// A page for a window of its own: --frameless-window=<http(s) url>.
+const pageIn = (argv) => {
+  const arg = argv.find((a) => a.startsWith("--frameless-window="))
+  try {
+    const url = new URL(arg.slice("--frameless-window=".length))
+    return /^https?:$/.test(url.protocol) ? url : null
+  } catch {
+    return null
+  }
+}
+
 const launchedWith = handOffIn(process.argv)
 const siteArg = process.argv.find((a) => /^https?:\/\//.test(a))
 const site = siteArg ? new URL(siteArg) : launchedWith
@@ -124,8 +138,11 @@ const signInInBrowser = (authorize) =>
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   let win
+  let openPage = null
   app.on("second-instance", (_event, argv) => {
     if (!win) return
+    const page = pageIn(argv)
+    if (page && openPage) return openPage(page)
     const back = handOffIn(argv)
     if (back && back.origin === site.origin) win.loadURL(back.href)
     if (win.isMinimized()) win.restore()
@@ -200,6 +217,14 @@ else {
     }
     dress(win)
     win.loadURL(launchedWith && launchedWith.origin === site.origin ? launchedWith.href : site.href)
+    openPage = (url) => {
+      const w = new BrowserWindow({ width: 1000, height: 900, ...frameless })
+      dress(w)
+      w.loadURL(url.href)
+      w.focus()
+    }
+    const page = pageIn(process.argv)
+    if (page) openPage(page)
   })
   app.on("window-all-closed", () => app.quit())
 }

@@ -30,6 +30,8 @@ let
     wmClass = "/^${escapeRegex (lib.replaceStrings [ "." ] [ "-" ] host)}$/";
   };
 
+  flow = framelessApp "flow.humane.tools";
+
   line =
     {
       key,
@@ -79,7 +81,6 @@ let
       wmClass = "links-desktop";
     }
     ({ key = "<Super>m"; } // framelessApp "mail.humane.tools")
-    ({ key = "<Super>i"; } // framelessApp "flow.humane.tools")
   ];
 
   # Apps whose windows are split between shortcuts: each claim grabs the
@@ -90,6 +91,26 @@ let
   #
   # Claims inherit the generic wmClass unless they set their own.
   splitApps = [
+    # Flow's windows share one class: Super+i is the main window, the pop-outs
+    # have keys of their own, by the titles their pages set (Flow's
+    # client/extensions/preview-window.ts; Review's page). With none open, the
+    # key opens one (frameless-app --frameless-window).
+    {
+      generic = { key = "<Super>i"; } // framelessApp "flow.humane.tools";
+      claims = [
+        {
+          # As the preview pane's Mod-b in Flow.
+          key = "<Super>b";
+          command = "${flow.command} --frameless-window=https://flow.humane.tools/#preview";
+          titles = [ "^Preview · flow$" ];
+        }
+        {
+          key = "<Super>r";
+          command = "${flow.command} --frameless-window=https://review.humane.tools/review";
+          titles = [ "Review$" ];
+        }
+      ];
+    }
     {
       generic = {
         key = "<Super>f";
