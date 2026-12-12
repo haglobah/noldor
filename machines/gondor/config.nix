@@ -13,6 +13,7 @@
     ./hardware.nix
     ./studio-display-watchdog.nix
     ./touchpad-watchdog.nix
+    ./charge-debug.nix
     ./bluetooth-debug.nix
     ../../modules/storagebox-secret.nix
     ../../modules/storagebox-share.nix
