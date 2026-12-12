@@ -319,10 +319,12 @@ in
         hardware.graphics.enable = lib.mkForce false;
 
         # Builds and Claude processes spike memory; compressed in-RAM swap
-        # absorbs them, as on formenos.
+        # absorbs them, as on formenos. 100%: idle preview dev servers filled
+        # 50% (12 GB stored in 3.4 GB of RAM, zstd ~3.3x); zram only takes
+        # RAM for what it holds.
         zramSwap = {
           enable = true;
-          memoryPercent = 50;
+          memoryPercent = 100;
         };
 
         # Once zram is full the box thrashes instead of OOM-killing: on
