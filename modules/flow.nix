@@ -50,8 +50,6 @@ let
     gcc
     python3
     nodejs
-    # Antithesis' CLI, for the antithesis-* skills in the agent's claude config.
-    snouty
   ];
 
   # The version graph and the project repository to GitHub, ref by ref,
@@ -95,7 +93,6 @@ in
   imports = [
     ./flow-notes-peer.nix
     ./flow-metrics.nix
-    ./snouty.nix
     # The second app on this core's checkout (hotlustre's ADR-003).
     ./review.nix
   ];
