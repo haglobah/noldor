@@ -264,7 +264,7 @@
     "claude-code-bin": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-hmScJmarhYcZC8h6FoA3pSPeDhssnKNc/TjIsRsmv7g=",
+        "narHash": "sha256-/kyPCn/vEQQ/pABY5m/MxPt61oSbm1gJLkauFIgPsSo=",
         "type": "tarball",
         "url": "https://github.com/anthropics/claude-code/releases/latest/download/claude-linux-x64.tar.gz"
       },
@@ -276,7 +276,7 @@
     "claude-code-version": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-Y+PAV5XyyQfWqs95IP3wkPGCgdDIoNPAHTBOgujSmvE=",
+        "narHash": "sha256-vPVVBIJp3m31HMiZhj1tERpDPZlUpCxWh8LxY/TAoTw=",
         "type": "file",
         "url": "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/latest"
       },
@@ -288,8 +288,8 @@
     "codex-bin": {
       "flake": false,
       "locked": {
-        "lastModified": 1796960915,
-        "narHash": "sha256-XvidM3FILSblLtmmACbGVv1MFWvxba+41WHzKTGk6Hw=",
+        "lastModified": 1797108690,
+        "narHash": "sha256-6xTflqZ2BkNP7/YXHH5eS5k1igrdUtXWgs7Rf9cVrTA=",
         "type": "tarball",
         "url": "https://github.com/openai/codex/releases/latest/download/codex-package-x86_64-unknown-linux-musl.tar.gz"
       },
