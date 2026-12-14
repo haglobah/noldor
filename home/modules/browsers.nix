@@ -82,6 +82,10 @@
       title = "Mail";
       background = "f6f5f1";
     };
+    "time.humane.tools" = {
+      title = "Time";
+      background = "f6f5f1";
+    };
     "flow.humane.tools".title = "Flow";
   };
 

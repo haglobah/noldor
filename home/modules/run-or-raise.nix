@@ -73,6 +73,9 @@ let
       wmClass = "pcmanfm";
     }
     ({ key = "<Super>h"; } // framelessApp "todos.humane.tools")
+    # Super+u is a placeholder until Beat picks Time's key (free: a, q, u, x;
+    # GNOME has Super+a).
+    ({ key = "<Super>u"; } // framelessApp "time.humane.tools")
     # Links' desktop app (machines/gondor/config.nix); its X11 class and
     # Wayland app id are links-desktop.
     {

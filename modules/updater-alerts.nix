@@ -1,4 +1,4 @@
-# A failed Todo or Mail updater run on orthanc posts to the same secret
+# A failed Todo, Mail or Time updater run on orthanc posts to the same secret
 # ntfy.sh topic that Gatus pages on (./monitoring.nix). The updater's
 # OnFailure unit says whether it rolled back, and quotes the failed run's
 # log. On cirdan only the var is used, by pushout-notes' updater
@@ -46,6 +46,11 @@ let
         au = config.services.humane-mail.instances.${i}.autoUpdate;
       }) [ "prod" "dev" ]
     )
+    ++ lib.optional (options.services ? humane-time) {
+      name = "humane-time-prod";
+      enable = (config.services.humane-time.instances.prod or { enable = false; }).enable;
+      au = config.services.humane-time.instances.prod.autoUpdate;
+    }
     ++ lib.optional (options.services ? pushout-notes) {
       name = "pushout-notes";
       inherit (config.services.pushout-notes) enable;
@@ -138,6 +143,9 @@ in
     // lib.optionalAttrs (options.services ? humane-mail) {
       humane-mail.instances.prod.autoUpdate.notify = notify 5;
       humane-mail.instances.dev.autoUpdate.notify = notify 3;
+    }
+    // lib.optionalAttrs (options.services ? humane-time) {
+      humane-time.instances.prod.autoUpdate.notify = notify 5;
     };
 
   systemd.services = lib.mkMerge (map gated candidates);

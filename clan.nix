@@ -220,6 +220,8 @@ in
           ./modules/todo-home.nix
           inputs.ht.nixosModules.mail
           ./modules/humane-mail.nix
+          inputs.ht.nixosModules.time
+          ./modules/humane-time.nix
           ./modules/agents-container.nix
           inputs.media-inbox.nixosModules.worker
           ./modules/links-worker.nix

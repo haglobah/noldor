@@ -35,6 +35,17 @@ in
         echo "OIDC_MAIL_CLIENT_SECRET=$secret" > "$out/mail_env"
       '';
     };
+    # Time: provider (todo-home) and client (humane-time) both on orthanc.
+    humane-accounts-time = {
+      files."todo_env" = { };
+      files."time_env" = { };
+      runtimeInputs = [ pkgs.openssl ];
+      script = ''
+        ${secret}
+        echo "OIDC_TIME_CLIENT_SECRET=$secret" > "$out/todo_env"
+        echo "OIDC_TIME_CLIENT_SECRET=$secret" > "$out/time_env"
+      '';
+    };
     # Links (media-inbox's ADR-007): its worker (./links-worker.nix) is the
     # client, on orthanc like the provider, so both files stay there.
     humane-accounts-links = {

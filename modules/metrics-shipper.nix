@@ -17,6 +17,7 @@ let
   withMetrics = lib.filterAttrs (_: cfg: cfg.enable && cfg.metricsPort != null);
   todosWithMetrics = withMetrics (config.services.todo-home or { });
   mailWithMetrics = withMetrics (config.services.humane-mail.instances or { });
+  timeWithMetrics = withMetrics (config.services.humane-time.instances or { });
   # One job per app; `instance` names the deployment, not the address.
   appJob = app: instances: {
     job_name = app;
@@ -86,9 +87,11 @@ in
       ++ lib.optional config.services.caddy.enable (scrape "caddy" ports.caddyAdmin)
       ++ [
         # Todos and Mail serve /metrics on their own loopback ports
-        # (metricsPort in ./todo-home.nix and ./humane-mail.nix).
+        # (metricsPort in ./todo-home.nix and ./humane-mail.nix). Time has
+        # none yet: its job has no targets, as Mail's has off orthanc.
         (appJob "todos" todosWithMetrics)
         (appJob "mail" mailWithMetrics)
+        (appJob "time" timeWithMetrics)
       ];
     };
   };
