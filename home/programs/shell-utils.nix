@@ -24,7 +24,16 @@
   programs.btop = {
     enable = true;
     package = pkgs.btop.override { rocmSupport = true; };
+    # The builtin TTY theme uses only the 16 ANSI colors, so btop follows
+    # kitty's dark/light palette (see programs/kitty.nix) like the other
+    # terminal tools. Without the theme background the terminal's shows.
+    settings = {
+      color_theme = "TTY";
+      theme_background = false;
+    };
   };
+  # btop wrote this file itself before; it only held defaults.
+  xdg.configFile."btop/btop.conf".force = true;
   programs.bat = {
     enable = true;
   };

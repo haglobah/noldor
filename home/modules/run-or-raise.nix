@@ -96,7 +96,10 @@ let
     # client/extensions/preview-window.ts; Review's page). With none open, the
     # key opens one (frameless-app --frameless-window).
     {
-      generic = { key = "<Super>i"; } // framelessApp "flow.humane.tools";
+      generic = {
+        key = "<Super>i";
+      }
+      // framelessApp "flow.humane.tools";
       claims = [
         {
           # As the preview pane's Mod-b in Flow.

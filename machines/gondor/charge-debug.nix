@@ -1,22 +1,10 @@
-# Records why the laptop sometimes won't charge, and tries a driver reload.
+# On Dec 13 the EC sent hard resets during the Anker station attempts.
+# AC disappeared within 1.5 s, between polls, without a PD contract.
+# The EC records these attempts even when UCSI fails to initialise.
 #
-# On Dec 8, 10 and 11, 2026 the battery kept discharging in the evening after
-# a wake from suspend, away from the Studio Display, with a USB-C hub attached
-# (and, as far as remembered, a charger). The kernel logged no charger attach
-# (the display's attach logs "UCSI_GET_PDOS failed (-95)"; these evenings had
-# only "unknown error 256"). On Dec 12 the hub wasn't even enumerated after
-# the wake. A reboot brought charging back; so did plugging into the display,
-# without a reboot. Whether a charger is taken is decided by the EC and its PD
-# controllers, and their log was not kept.
-#
-# This keeps the EC console in the journal (journalctl -t ec-console), logs
-# every change of battery, charger and USB-C port state (journalctl -u
-# charge-watchdog), with the EC's own view of the ports at each wake, and when
-# the battery discharges for two minutes while something is attached to a
-# USB-C port, reloads ucsi_acpi (which resets the EC's UCSI side) once and logs
-# whether charging came back. A hub or phone on battery triggers that too; the
-# reload is harmless then.
-# Remove this module once the fault is understood.
+# A port in source mode powers an accessory. Five driver
+# reloads during discharge failed to restore charging. Retry only if Linux
+# has lost all four ports, once per boot, to recover port reporting.
 { pkgs, ... }:
 let
   watchdog = pkgs.writeShellApplication {
@@ -24,13 +12,11 @@ let
     runtimeInputs = [
       pkgs.coreutils
       pkgs.kmod
+      pkgs.systemd
       pkgs.framework-tool
     ];
     text = ''
       psy=/sys/class/power_supply
-      # Seconds discharging with a USB-C partner attached before the reload.
-      grace=120
-
       read_attr() { cat "$1" 2>/dev/null || echo "?"; }
 
       # The bracketed word of e.g. "source [sink]".
@@ -42,12 +28,15 @@ let
         echo "''${value%%]*}"
       }
 
-      partner_attached() {
-        local partner
-        for partner in /sys/class/typec/port*-partner; do
-          [[ -e "$partner" ]] && return 0
-        done
-        return 1
+      # A supply can disappear between enumeration and reading its attributes.
+      scaled() {
+        local value
+        value=$(read_attr "$1")
+        if [[ "$value" =~ ^[0-9]+$ ]]; then
+          echo "$(( value / $2 ))"
+        else
+          echo "?"
+        fi
       }
 
       # One line that changes when the charging situation does: the battery
@@ -60,8 +49,8 @@ let
         for supply in "$psy"/ucsi-source-psy-*; do
           [[ -e "$supply" ]] || continue
           out+=" ''${supply##*:}=$(read_attr "$supply/online")"
-          out+=":$(( $(read_attr "$supply/voltage_max") / 1000000 ))V"
-          out+="/$(( $(read_attr "$supply/current_max") / 1000 ))mA"
+          out+=":$(scaled "$supply/voltage_max" 1000)mV"
+          out+="/$(scaled "$supply/current_max" 1000)mA"
         done
         for port in /sys/class/typec/port?; do
           [[ -e "$port" ]] || continue
@@ -74,42 +63,48 @@ let
 
       # What the EC and the PD controllers say, bypassing the kernel's UCSI view.
       dump() {
-        local flag
-        echo "--- EC view ($1); battery $(read_attr $psy/BAT1/capacity)%, $(( $(read_attr $psy/BAT1/current_now) / 1000 )) mA"
-        for flag in --power --pdports --pd-info; do
+        local flag hub
+        echo "--- EC view ($1); battery $(read_attr $psy/BAT1/capacity)%, $(scaled $psy/BAT1/current_now 1000) mA"
+        state
+        for hub in /sys/bus/usb/devices/*-*; do
+          [[ "$(read_attr "$hub/bDeviceClass")" == 09 ]] || continue
+          echo "hub ''${hub##*/} $(read_attr "$hub/idVendor"):$(read_attr "$hub/idProduct")"
+        done
+        for flag in --power --pdports; do
           timeout 20 framework_tool "$flag" 2>&1 || echo "framework_tool $flag failed"
         done
         echo "--- end ($1)"
       }
 
-      reload_ucsi() {
-        dump "stuck, before reload"
-        echo "Discharging for ''${grace}s with a USB-C partner attached; reloading ucsi_acpi"
-        modprobe -r ucsi_acpi || echo "modprobe -r ucsi_acpi failed"
-        sleep 2
-        modprobe ucsi_acpi || echo "modprobe ucsi_acpi failed"
-        sleep 30
-        echo "After reload: $(state)"
-        if [[ "$(read_attr $psy/BAT1/status)" == Discharging ]]; then
-          echo "Reload did not bring charging back"
-        else
-          echo "Reload brought charging back"
-        fi
-        dump "after reload"
+      have_ports() {
+        local port
+        for port in /sys/class/typec/port[0-9]; do
+          [[ -e "$port" ]] && return 0
+        done
+        return 1
       }
+
+      # Coalesce bursts of EC messages into one snapshot after the attempt.
+      # Never block the console reader on a framework_tool call.
+      runtime=$RUNTIME_DIRECTORY
+      journalctl -n0 -f -t ec-console -g 'PORT_CONNECT |PORT_DISCONNECT|HARD_RESET|NEGOTIATION_COMPLETE|CL: p' -o cat |
+        while IFS= read -r event; do
+          echo "$event" > "$runtime/event"
+        done &
+      follower=$!
 
       last_state=""
       last_tick=$(date +%s)
-      discharging_since=""
-      tried=""
+      missing_since=""
+      timeout 20 framework_tool --pd-info 2>&1 || echo "framework_tool --pd-info failed"
       dump "start"
       while sleep 10; do
+        kill -0 "$follower" || exit 1
         now=$(date +%s)
         if (( now - last_tick > 60 )); then
           echo "Woke after $(( now - last_tick ))s"
-          # Count the grace period in time awake.
-          discharging_since=""
-          sleep 15 # let the ports settle
+          missing_since=""
+          sleep 15
           dump "after wake"
           now=$(date +%s)
         fi
@@ -120,17 +115,26 @@ let
           echo "$current"
           last_state=$current
         fi
+        if [[ -f "$runtime/event" ]] && mv "$runtime/event" "$runtime/pending" 2>/dev/null; then
+          dump "EC event: $(read_attr "$runtime/pending")"
+        fi
 
-        if [[ "$(read_attr $psy/BAT1/status)" == Discharging ]] && partner_attached; then
-          [[ -n "$discharging_since" ]] || discharging_since=$now
-          if [[ -z "$tried" ]] && (( now - discharging_since >= grace )); then
-            tried=1
-            reload_ucsi
-            last_tick=$(date +%s)
+        if have_ports; then
+          missing_since=""
+        elif [[ ! -e "$runtime/retried" ]]; then
+          [[ -n "$missing_since" ]] || missing_since=$now
+          if (( now - missing_since >= 60 )); then
+            touch "$runtime/retried"
+            dump "UCSI ports missing for 60s"
+            if ! have_ports; then
+              modprobe -r ucsi_acpi || echo "modprobe -r ucsi_acpi failed"
+              modprobe ucsi_acpi || echo "modprobe ucsi_acpi failed"
+              sleep 30
+              dump "after UCSI retry"
+              have_ports || echo "UCSI ports still missing"
+              last_tick=$(date +%s)
+            fi
           fi
-        else
-          discharging_since=""
-          tried=""
         fi
       done
     '';
@@ -138,9 +142,11 @@ let
 in
 {
   systemd.services.charge-watchdog = {
-    description = "Log charger and USB-C state; reload ucsi_acpi when charging looks stuck";
+    description = "Log charger and USB-C state and retry missing UCSI ports";
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
+      RuntimeDirectory = "charge-watchdog";
+      RuntimeDirectoryPreserve = "yes";
       ExecStart = "${watchdog}/bin/charge-watchdog";
       Restart = "always";
       RestartSec = 10;
