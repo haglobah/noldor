@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 {
   home.packages = with pkgs; [
     wget
@@ -28,7 +28,8 @@
     # kitty's dark/light palette (see programs/kitty.nix) like the other
     # terminal tools. Without the theme background the terminal's shows.
     settings = {
-      color_theme = "TTY";
+      # Over the catppuccin module's theme where it is on (root on the servers).
+      color_theme = lib.mkForce "TTY";
       theme_background = false;
     };
   };
