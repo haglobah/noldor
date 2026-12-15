@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   # Share port 443 between sshd and Caddy. School networks (FortiGate)
   # block outbound 22 but pass raw SSH on 443, so sslh listens on 443,
@@ -38,6 +38,22 @@
   systemd.network.config.networkConfig = {
     ManageForeignRoutingPolicyRules = false;
     ManageForeignRoutes = false;
+  };
+  # And should anything else take them away, they come back within seconds
+  # (re-adding them disturbs no connection; restarting sslh would).
+  systemd.services.sslh-rule-guard = {
+    description = "Keep sslh's transparent-mode policy rule and route";
+    after = [ "sslh.service" ];
+    bindsTo = [ "sslh.service" ];
+    wantedBy = [ "sslh.service" ];
+    path = [ pkgs.iproute2 ];
+    script = ''
+      while sleep 5; do
+        ip rule show fwmark 0x2 | grep -q 'lookup 100' || ip rule add fwmark 0x2 lookup 100
+        ip route show table 100 | grep -q '^local default' || ip route add local 0.0.0.0/0 dev lo table 100
+      done
+    '';
+    serviceConfig.Restart = "always";
   };
 
   services.caddy = {
