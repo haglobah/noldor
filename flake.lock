@@ -264,7 +264,7 @@
     "claude-code-bin": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-/kyPCn/vEQQ/pABY5m/MxPt61oSbm1gJLkauFIgPsSo=",
+        "narHash": "sha256-LSaCfO2AVTtvhDqKX0ml+iCgwZXNFVhn1sVVD7H2NNA=",
         "type": "tarball",
         "url": "https://github.com/anthropics/claude-code/releases/latest/download/claude-linux-x64.tar.gz"
       },
@@ -276,7 +276,7 @@
     "claude-code-version": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-vPVVBIJp3m31HMiZhj1tERpDPZlUpCxWh8LxY/TAoTw=",
+        "narHash": "sha256-y5m5aAE2Brt86cFZ20lPJtdYtGkmW4M/JnHlhfloQOE=",
         "type": "file",
         "url": "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/latest"
       },
@@ -939,11 +939,11 @@
         "portless": "portless"
       },
       "locked": {
-        "lastModified": 1796843007,
-        "narHash": "sha256-eZuAWghJ0DJOhNDMZu5iKH5T4GzmBBjl50TBmDXm9EY=",
+        "lastModified": 1797317976,
+        "narHash": "sha256-/pRP+hVyNS95WQ+8T9mOll0mNNRSjXelNF9cveXSXrM=",
         "ref": "refs/heads/main",
-        "rev": "c91485aa763357bc83f3bbfc2249a84d1776851d",
-        "revCount": 1132,
+        "rev": "ee1ed0f0684e9409f308d5d3a0b7587b923cfa3a",
+        "revCount": 1142,
         "type": "git",
         "url": "ssh://git@github.com/haglobah/ht.git"
       },
