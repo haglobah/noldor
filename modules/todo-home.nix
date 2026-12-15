@@ -104,8 +104,12 @@ in
       ++ [
         (mailBridgeEnv "prod")
         config.clan.core.vars.generators.todos-voice.files.todo_env.path
+        config.clan.core.vars.generators.humane-time-service.files.todo_env.path
       ]
       ++ accountsEnv;
+    # The owner's todo actions go to Time's omni log (ht ADR-012).
+    timeEventsUrl = "https://time.humane.tools/api/events";
+    timeEventsUsers = [ "hagenlob@posteo.de" ];
     # humane.tools accounts as an OIDC provider (ht's docs/adr/ADR-005, stage
     # 2): sign-in moves to accounts.humane.tools (DNS: A record to orthanc,
     # DNS-only). Todos, Mail, Notable, Links and Time are its clients. The shared cookie
@@ -144,6 +148,8 @@ in
       "http://127.0.0.1:8040/api/objects/callback"
       "http://localhost:8040/api/objects/callback"
     ];
+    # Time lists each project's todos beside its plan.
+    connectClients.time = [ "https://time.humane.tools/api/todos/callback" ];
     authPort = 3001;
     syncPort = 3030;
     # Loopback only; vmagent scrapes it (./metrics-shipper.nix).

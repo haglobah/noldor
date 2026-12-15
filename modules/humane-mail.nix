@@ -181,7 +181,11 @@ in
         config.clan.core.vars.generators.humane-accounts-mail.files.mail_env.path
         config.clan.core.vars.generators.mail-links-bridge.files.mail_env.path
         config.clan.core.vars.generators.humane-mail-apns.files.mail_env.path
+        config.clan.core.vars.generators.humane-time-service.files.mail_env.path
       ];
+      # The owner's mail actions go to Time's omni log (ht ADR-012).
+      timeEventsUrl = "https://time.humane.tools/api/events";
+      timeEventsUsers = [ "hagenlob@posteo.de" ];
       autoUpdate = common.autoUpdate // {
         strategy = "tag";
         tagPattern = "v*";

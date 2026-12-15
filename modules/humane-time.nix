@@ -24,7 +24,23 @@ in
     files."time_env" = { };
     runtimeInputs = [ pkgs.openssl ];
     script = ''
-      echo "CREDENTIALS_KEY=$(openssl rand -hex 32)" > "$out/time_env"
+      {
+        echo "CREDENTIALS_KEY=$(openssl rand -hex 32)"
+        echo "TIME_ADMIN_TOKEN=$(openssl rand -hex 32)"
+      } > "$out/time_env"
+    '';
+  };
+
+  # What Todos and Mail post to Time's omni log for the users they list
+  # (timeEventsUsers): one token, held by all three.
+  clan.core.vars.generators.humane-time-service = {
+    files."time_env" = { };
+    files."todo_env" = { };
+    files."mail_env" = { };
+    runtimeInputs = [ pkgs.openssl ];
+    script = ''
+      token=$(openssl rand -hex 32)
+      for f in time_env todo_env mail_env; do echo "TIME_SERVICE_TOKEN=$token" > "$out/$f"; done
     '';
   };
 
@@ -46,6 +62,7 @@ in
     environmentFile = config.clan.core.vars.generators.humane-time-prod.files.time_env.path;
     extraEnvironmentFiles = [
       config.clan.core.vars.generators.humane-accounts-time.files.time_env.path
+      config.clan.core.vars.generators.humane-time-service.files.time_env.path
     ];
     autoUpdate = {
       enable = true;
