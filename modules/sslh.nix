@@ -31,6 +31,15 @@
     };
   };
 
+  # The transparent mode's policy rule and route (fwmark 0x2 → table 100) are
+  # sslh's own, set in its pre-start. networkd drops rules it does not manage
+  # whenever it reconfigures: a container's veth coming up in a deploy took
+  # 443 down on orthanc for 7 minutes (Dec 15) until sslh was restarted.
+  systemd.network.config.networkConfig = {
+    ManageForeignRoutingPolicyRules = false;
+    ManageForeignRoutes = false;
+  };
+
   services.caddy = {
     # Externally still 443, via sslh. TLS-ALPN ACME challenges keep
     # working because sslh forwards them to Caddy like any other TLS.
