@@ -9,4 +9,6 @@ const { contextBridge, ipcRenderer } = require("electron")
 contextBridge.exposeInMainWorld("framelessShell", {
   watchFreezes: () => ipcRenderer.invoke("frameless:watch-freezes"),
   freezeTrace: () => ipcRenderer.invoke("frameless:freeze-trace"),
+  // Electron ignores a page's window.focus(): the window comes forward from main.js.
+  raise: () => ipcRenderer.invoke("frameless:raise"),
 })

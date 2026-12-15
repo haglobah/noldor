@@ -183,6 +183,16 @@ else {
         fs.rmSync(file, { force: true })
       }
     })
+    // A page's window.focus() only focuses its contents (Electron's ActivateContents); its
+    // window comes forward here (flow: the preview's own window, preview-window.ts).
+    ipcMain.handle("frameless:raise", (event) => {
+      const w = BrowserWindow.fromWebContents(event.sender)
+      if (!own(event.senderFrame?.url) || !w) return false
+      if (w.isMinimized()) w.restore()
+      w.show()
+      w.focus()
+      return true
+    })
     // The page going to the sign-in (a link, a script, its server's redirect): the browser signs in.
     const toBrowser = (event) => {
       if (!event.isMainFrame || !isAuthorize(event.url)) return
