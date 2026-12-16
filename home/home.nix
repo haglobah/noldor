@@ -21,6 +21,7 @@
     ./modules/mycelium-sync.nix
     ./modules/monitor-brightness.nix
     ./modules/screen-above.nix
+    ./modules/screencast-clipboard.nix
     ./modules/protonvpn.nix
     ./modules/zen.nix
     ./secrets.nix
