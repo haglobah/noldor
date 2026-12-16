@@ -2,7 +2,7 @@
 # server/plugins/machines.ts): memory, CPU, load, disk and the apps' RSS, read
 # from VictoriaMetrics on formenos (./metrics.nix) with the reader credential
 # (./metrics-read-secret.nix), as HOTLUSTRE_METRICS_AUTH=reader:<password>.
-# Imported by ./flow.nix (cirdan) and ./flow-gondor.nix.
+# Imported by ./flow.nix (cirdan).
 {
   config,
   lib,
@@ -23,8 +23,9 @@ in
     '';
   };
 
-  # Beside ./flow-notes-peer.nix's file: definitions at the same priority are concatenated.
-  systemd.services.hotlustre.serviceConfig.EnvironmentFile = lib.mkForce [
-    vars.flow-metrics.files.env.path
-  ];
+  # The module's environmentFile holds one file; systemd takes several.
+  systemd.services.hotlustre.serviceConfig.EnvironmentFile = lib.mkForce (
+    lib.optional (config.services.hotlustre.environmentFile != null) config.services.hotlustre.environmentFile
+    ++ [ vars.flow-metrics.files.env.path ]
+  );
 }

@@ -61,16 +61,8 @@ in
       config.clan.core.vars.generators.links-notable-bridge.files.notable_env.path
     ];
     environment.NOTABLE_LINKS_WORKER_URL = "https://worker.links.humane.tools";
-    # Flow connects to the library through it (Flow's AGENTS.md "Notable"):
-    # on cirdan, and on gondor's local server (./flow-gondor.nix, on
-    # 127.0.0.1:8040 and using this Notable), which needs the plain-http
-    # localhost URLs. Notable asks before it sends a code to any of them, so
-    # no page can have one sent to whatever listens on that port.
-    connectClients.flow = [
-      "https://flow.humane.tools/api/notable/callback"
-      "http://127.0.0.1:8040/api/notable/callback"
-      "http://localhost:8040/api/notable/callback"
-    ];
+    # Flow connects to the library through it (Flow's AGENTS.md "Notable").
+    connectClients.flow = [ "https://flow.humane.tools/api/notable/callback" ];
   };
 
   services.caddy = {

@@ -140,14 +140,9 @@ in
       "https://review.humane.tools"
     ];
     # Apps of Beat's that connect his whole list with one click (ht ADR-006
-    # §6, /api/connect): Flow's callback per instance, exact URLs. cirdan
-    # (./flow.nix) keeps notes' task lines and todos in step; gondor's
-    # (./flow-gondor.nix) is opened at either loopback name.
-    connectClients.flow = [
-      "https://flow.humane.tools/api/objects/callback"
-      "http://127.0.0.1:8040/api/objects/callback"
-      "http://localhost:8040/api/objects/callback"
-    ];
+    # §6, /api/connect): Flow's callback, an exact URL; it keeps notes' task
+    # lines and todos in step.
+    connectClients.flow = [ "https://flow.humane.tools/api/objects/callback" ];
     # Time lists each project's todos beside its plan.
     connectClients.time = [ "https://time.humane.tools/api/todos/callback" ];
     authPort = 3001;

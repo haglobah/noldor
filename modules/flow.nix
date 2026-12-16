@@ -91,7 +91,6 @@ in
   '';
 
   imports = [
-    ./flow-notes-peer.nix
     ./flow-metrics.nix
     # The second app on this core's checkout (hotlustre's ADR-003).
     ./review.nix
@@ -122,12 +121,6 @@ in
     # Everything installed system-wide: the tools above and `repo`.
     extraPackages = [ config.system.path ];
     environmentFile = vars.flow-claude.files.env.path;
-    # gondor fetches from and pushes to this instance (./flow-gondor.nix);
-    # this one merges when the two diverged.
-    sync = {
-      instance = "cirdan";
-      merges = true;
-    };
     ht = {
       authUrl = "https://todos.humane.tools";
       allow = [ "hagenlob@posteo.de" ];

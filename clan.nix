@@ -196,10 +196,9 @@ in
     gondor = {
       imports = [
         (import ./machines/gondor/config.nix { inherit inputs; })
-        # Flow's local copy (./modules/flow-gondor.nix) is off since 2026-12-13:
-        # it built no version after Nov 16, and on Dec 12 its crash fallback
-        # rolled cirdan back to v0373 through the sync. Flow on gondor is
-        # flow.humane.tools; import it and the hotlustre module again to bring the copy back.
+        # Flow on gondor is flow.humane.tools. Its local copy synced with cirdan
+        # until it rolled cirdan back to v0373 on Dec 12; instance sync was
+        # retired on Dec 16 (git history has modules/flow-gondor.nix).
         ./modules/repo-command.nix
         # Flow's resource monitor on cirdan shows it with the servers.
         ./modules/metrics-shipper.nix
