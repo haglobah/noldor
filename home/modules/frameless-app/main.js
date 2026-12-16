@@ -97,6 +97,10 @@ const userData = path.join(app.getPath("appData"), "frameless-apps", site.host)
 if (!siteArg && !fs.existsSync(userData)) process.exit(0)
 app.setPath("userData", userData)
 Menu.setApplicationMenu(null)
+// Redraw the whole window on every change: parts of Flow's window went blank on
+// gondor (Wayland, Mesa on a Radeon 780M) while the page was complete, which
+// looks like partial swaps losing the parts they didn't redraw. Unproven.
+app.commandLine.appendSwitch("ui-disable-partial-swap")
 
 const isAuthorize = (u) => {
   try {
