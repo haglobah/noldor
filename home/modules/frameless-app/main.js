@@ -88,6 +88,8 @@ if (!site) process.exit(1)
 // The window's color before the page paints, the site's own: --frameless-background=rrggbb.
 const backgroundArg = process.argv.find((a) => /^--frameless-background=[0-9a-f]{6}$/i.test(a))
 const background = backgroundArg ? "#" + backgroundArg.split("=")[1] : "#24201d"
+// No red underlines from Electron's spellchecker: --frameless-no-spellcheck (the ht apps).
+const spellcheck = !process.argv.includes("--frameless-no-spellcheck")
 
 // The window's class (X11) and app_id (Wayland) is the name in the
 // package.json frameless-app writes for the site: its host, dots as dashes.
@@ -160,7 +162,7 @@ else {
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, done, details) => done(own(details.requestingUrl)))
     session.defaultSession.setPermissionCheckHandler((_wc, _perm, origin) => own(origin))
     saveDownloads(session.defaultSession)
-    const frameless = { frame: false, backgroundColor: background, webPreferences: { preload: path.join(__dirname, "preload.js") } }
+    const frameless = { frame: false, backgroundColor: background, webPreferences: { preload: path.join(__dirname, "preload.js"), spellcheck } }
     win = new BrowserWindow({ width: 1600, height: 1000, ...frameless })
     let tracing = null
     let tracedAt = 0
