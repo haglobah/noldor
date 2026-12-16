@@ -917,11 +917,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1796335596,
-        "narHash": "sha256-tTxL1J0WfKcCSvc+sxXTpXiwCzYKmKwzw++kfBq1tvs=",
+        "lastModified": 1797402588,
+        "narHash": "sha256-4PQWIUz19qHnNIKfhwN3A86SirC/AqAea3rBaeYNyr8=",
         "ref": "main",
-        "rev": "0b36ae5e4fe7ce20c105aad60df01c18ecb61ac8",
-        "revCount": 98,
+        "rev": "357e179e1647fcd1bcf568b7bd8edfabb6b51274",
+        "revCount": 101,
         "type": "git",
         "url": "ssh://git@github.com/haglobah/hotlustre.git"
       },
