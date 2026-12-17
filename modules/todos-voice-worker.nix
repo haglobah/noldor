@@ -13,9 +13,7 @@
 }:
 let
   vars = config.clan.core.vars.generators;
-  # nixpkgs' Claude Code (unfree, allowed for this package only); the
-  # latest-release override of ../home/pkgs/claude-code follows an unpinned
-  # input that does not evaluate afresh once a new release is out.
+  # nixpkgs' Claude Code (unfree, allowed for this package only).
   claudeCode =
     (import inputs.nixpkgs {
       inherit (pkgs.stdenv.hostPlatform) system;

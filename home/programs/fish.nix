@@ -15,7 +15,7 @@
         "nix-rm-boot-entries" =
           "nix profile wipe-history --profile /nix/var/nix/profiles/system --older-than 30d";
         "nre" = "nixos-rebuild switch --sudo --flake ~/noldor/";
-        "nure" = "nix flake update && sudo nixos-rebuild switch --flake ~/noldor/";
+        "nure" = "nix flake update && just update-claude && sudo nixos-rebuild switch --flake ~/noldor/";
         "nsh" = {
           expansion = "nix shell n#% -c fish";
           setCursor = true;

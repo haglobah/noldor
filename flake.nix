@@ -34,17 +34,6 @@
 
     catppuccin.url = "github:catppuccin/nix";
 
-    # Latest Claude Code release; both are unpinned URLs that
-    # `nix flake update` re-locks. See home/pkgs/claude-code.
-    claude-code-version = {
-      url = "file+https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/latest";
-      flake = false;
-    };
-    claude-code-bin = {
-      url = "https://github.com/anthropics/claude-code/releases/latest/download/claude-linux-x64.tar.gz";
-      flake = false;
-    };
-
     # Latest Codex release bundle; it carries its own version in
     # codex-package.json. See home/pkgs/codex.
     codex-bin = {
@@ -136,21 +125,22 @@
             };
 
             # Eval-time test of the nixpkgs fallback: older release -> nixpkgs
-            # as-is; newer release -> nixpkgs' derivation with the release src.
+            # as-is; newer release -> nixpkgs' derivation with that release's src.
             checks.claude-code-fallback =
               let
                 mk =
-                  releaseVersion:
+                  version:
                   pkgs.callPackage ./home/pkgs/claude-code {
-                    inherit (inputs) claude-code-bin claude-code-version;
-                    inherit releaseVersion;
+                    manifest = pkgs.lib.importJSON ./home/pkgs/claude-code/manifest.zst.json // {
+                      inherit version;
+                    };
                   };
                 older = mk "0.0.1";
                 newer = mk "999.0.0";
               in
               assert older == pkgs.claude-code;
               assert newer.version == "999.0.0";
-              assert newer.src == inputs.claude-code-bin;
+              assert pkgs.lib.hasInfix "/999.0.0/" newer.src.url;
               pkgs.runCommand "claude-code-fallback" { } "touch $out";
 
             # Test the underlying Codex selection beneath the Playwright wrapper:

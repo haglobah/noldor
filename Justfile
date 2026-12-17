@@ -102,3 +102,14 @@ builder-snapshot:
     clan machines update aule
     nix-builder warm {{builder_warm}}
     nix-builder snapshot
+
+# Pin the latest Claude Code release (home/pkgs/claude-code).
+update-claude:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    base=https://downloads.claude.ai/claude-code-releases
+    manifest=home/pkgs/claude-code/manifest.zst.json
+    version=$(curl -fsSL "$base/latest")
+    new=$(curl -fsSL "$base/$version/manifest.zst.json")
+    printf '%s\n' "$new" > "$manifest"
+    echo "claude-code $version"

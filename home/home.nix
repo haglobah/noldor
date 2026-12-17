@@ -88,7 +88,7 @@
         # aider-chat-with-playwright
         python314
         # Latest GitHub release, falls back to nixpkgs once it has caught up
-        (pkgs.callPackage ./pkgs/claude-code { inherit (inputs) claude-code-bin claude-code-version; })
+        (pkgs.callPackage ./pkgs/claude-code { })
         claude-agent-acp
         (pkgs.callPackage ./pkgs/codex { inherit (inputs) codex-bin; })
         codex-acp
