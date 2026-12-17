@@ -8,9 +8,10 @@
 // one. Other links off the site open in the default browser.
 // `--frameless-window=<url>` opens that page in a window of its own beside
 // the main one (run-or-raise's keys for Flow's preview and Review windows,
-// when there is none). Reload, devtools and zoom keep their usual keys; every
-// other key is the page's. A download (the page's or one of its frames') goes straight to
-// the Downloads folder, as in Chrome, and a notification says so; a click on
+// when there is none). Reload and zoom keep their usual keys, devtools only
+// F12 (Ctrl+Shift+I, a slip from Flow's Ctrl+I, is the page's); every other
+// key is the page's. A download (the page's or one of its frames') goes
+// straight to the Downloads folder, as in Chrome, and a notification says so; a click on
 // it shows the file. Electron's own way, a save dialog, never showed.
 //
 // Sign-in at humane.tools accounts happens in the system browser (ht's
@@ -222,7 +223,7 @@ else {
         const mod = input.control || input.meta
         const key = input.key.toLowerCase()
         const wc = w.webContents
-        if (key === "f12" || (mod && input.shift && key === "i")) wc.toggleDevTools()
+        if (key === "f12") wc.toggleDevTools()
         else if (key === "f5" || (mod && key === "r")) input.shift ? wc.reloadIgnoringCache() : wc.reload()
         else if (mod && (key === "=" || key === "+")) wc.setZoomLevel(wc.getZoomLevel() + 0.5)
         else if (mod && key === "-") wc.setZoomLevel(wc.getZoomLevel() - 0.5)
