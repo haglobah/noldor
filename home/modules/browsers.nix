@@ -5,6 +5,14 @@
   pkgs,
   ...
 }:
+let
+  browserTypes = [
+    "x-scheme-handler/http"
+    "x-scheme-handler/https"
+    "text/html"
+  ];
+  browserState = "${config.xdg.stateHome}/humane-open/browser";
+in
 {
   imports = [
     inputs.vimium-options.homeManagerModules.vimium-options
@@ -63,13 +71,18 @@
             default = true;
             description = "Whether Electron underlines misspelled words in the site's fields.";
           };
-          options.command = lib.mkOption {
+          options.flags = lib.mkOption {
             type = lib.types.str;
             readOnly = true;
             default =
-              "frameless-app https://${name}"
-              + lib.optionalString (config.background != null) " --frameless-background=${config.background}"
+              lib.optionalString (config.background != null) " --frameless-background=${config.background}"
               + lib.optionalString (!config.spellcheck) " --frameless-no-spellcheck";
+            description = "frameless-app's options for the site, after its url.";
+          };
+          options.command = lib.mkOption {
+            type = lib.types.str;
+            readOnly = true;
+            default = "frameless-app https://${name}${config.flags}";
             description = "What opens the site's window.";
           };
         }
@@ -146,9 +159,50 @@
       printf '{"name":"%s","desktopName":"%s.desktop","main":"%s/main.js"}\n' "$host" "''${host//./-}" "${./frameless-app}" > "$dir/package.json"
       exec ${pkgs.electron}/bin/electron --ozone-platform-hint=auto "$dir" "$@"
     '')
+    # The default browser (below): a link of a humane.tools app opens in the
+    # app's own window (frameless-app hands it to the running page), Links' in
+    # Links Desktop; every other link in the browser that was the default
+    # before, as activation recorded it. It never goes back through xdg-open,
+    # which would call it again.
+    (pkgs.writeShellScriptBin "humane-open" ''
+      PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.gnused pkgs.glib ]}:$PATH
+      browser() {
+        local id
+        id=$(cat "${browserState}" 2>/dev/null)
+        case "$id" in "" | humane-open.desktop) id=firefox.desktop ;; esac
+        for d in "''${XDG_DATA_HOME:-$HOME/.local/share}" $(printf '%s' "''${XDG_DATA_DIRS:-/run/current-system/sw/share}" | tr : ' '); do
+          [ -f "$d/applications/$id" ] && exec gio launch "$d/applications/$id" "$@"
+        done
+        exec ${config.programs.firefox.finalPackage}/bin/firefox "$@"
+      }
+      route() {
+        # The host, if the argument is an http(s) url with nothing between it and the path.
+        host=$(printf '%s' "$1" | sed -nE 's#^https?://([^/?\#:@]+)(:443)?([/?\#].*)?$#\1#Ip' | tr A-Z a-z)
+        # https://<host><path>, as the app's window and profile (by host) know it.
+        url="https://$host$(printf '%s' "$1" | sed -nE 's#^https?://[^/?\#:@]+(:443)?##Ip')"
+        case "$host" in
+      ${lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (
+          host: site: "    ${host}) exec frameless-app \"$url\"${site.flags} ;;"
+        ) config.framelessApps
+      )}
+          links.humane.tools) command -v links-desktop >/dev/null && exec links-desktop "$url" ;;
+        esac
+        browser "$1"
+      }
+      [ $# -eq 0 ] && browser
+      [ $# -eq 1 ] && route "$1"
+      for arg in "$@"; do (route "$arg") & done
+    '')
   ];
 
   config.xdg.desktopEntries = {
+    humane-open = {
+      name = "humane.tools links";
+      exec = "humane-open %U";
+      noDisplay = true;
+      mimeType = browserTypes;
+    };
     # The system browser hands humane.tools sign-ins back on humane-desktop://
     # (frameless-app/main.js): this entry makes frameless-app its handler.
     frameless-app = {
@@ -172,6 +226,20 @@
       settings.StartupWMClass = appId;
     }
   ) config.framelessApps;
+
+  # humane-open the default for links and web pages, set in mimeapps.list as
+  # GNOME's Settings would (home-manager's xdg.mimeApps would take over the
+  # whole file and its other choices). The handler it replaces is kept as the
+  # browser humane-open sends the rest to; Firefox if there was none.
+  config.home.activation.humaneOpen = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    current=$(${pkgs.xdg-utils}/bin/xdg-mime query default x-scheme-handler/https 2>/dev/null || true)
+    run mkdir -p "$(dirname "${browserState}")"
+    case "$current" in
+      "" | humane-open.desktop) [ -s "${browserState}" ] || run sh -c 'echo firefox.desktop > "${browserState}"' ;;
+      *) run sh -c 'echo "$1" > "${browserState}"' - "$current" ;;
+    esac
+    run ${pkgs.xdg-utils}/bin/xdg-mime default humane-open.desktop ${lib.concatStringsSep " " browserTypes}
+  '';
 
   config.programs.firefox =
     let

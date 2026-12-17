@@ -5,7 +5,13 @@
 // again, the window comes forward. A window the page opens (a page of the
 // site, or a popup it asks for with window.open's features, e.g. Flow's
 // preview and Review windows) is frameless too, and is dressed as the main
-// one. Other links off the site open in the default browser.
+// one. Every other window or page off the site goes to the OS (xdg-open:
+// on gondor the dispatcher, browsers.nix, which sends another humane.tools
+// app's link to its own window and the rest to the browser), except Flow's
+// Review pop-out and the sign-in below.
+// `frameless-app <url of the site>` while it runs hands the url to the page:
+// the window comes forward and the page gets a cancelable `humane:open`
+// event; if no listener takes it, the window loads the url (ht's ADR-013).
 // `--frameless-window=<url>` opens that page in a window of its own beside
 // the main one (run-or-raise's keys for Flow's preview and Review windows,
 // when there is none). Reload and zoom keep their usual keys, devtools only
@@ -58,6 +64,8 @@ const HEAP_EVERY_MS = 6 * 60 * 60 * 1000
 const ACCOUNTS = new URL(process.env.FRAMELESS_ACCOUNTS_URL || "https://accounts.humane.tools").origin
 const AUTHORIZE_PATH = "/api/auth/oauth2/authorize"
 const SCHEME = "humane-desktop"
+// The one other site that opens in a frameless window: Flow's Review, as a popup it asks for.
+const REVIEW = new URL(process.env.FRAMELESS_REVIEW_URL || "https://review.humane.tools").origin
 
 // A sign-in coming back: the callback url, if it is one (http(s), with a state).
 const handOffOf = (arg) => {
@@ -84,8 +92,16 @@ const pageIn = (argv) => {
   }
 }
 
+const linkIn = (argv) => {
+  try {
+    return new URL(argv.find((a) => /^https?:\/\//.test(a)))
+  } catch {
+    return null
+  }
+}
+
 const launchedWith = handOffIn(process.argv)
-const siteArg = process.argv.find((a) => /^https?:\/\//.test(a))
+const siteArg = linkIn(process.argv)?.href
 const site = siteArg ? new URL(siteArg) : launchedWith
 if (!site) process.exit(1)
 // The window's color before the page paints, the site's own: --frameless-background=rrggbb.
@@ -148,13 +164,26 @@ if (!app.requestSingleInstanceLock()) app.quit()
 else {
   let win
   let openPage = null
+  // A link of the site for the page: it may show it in place, else the window loads it.
+  const handOff = async (url) => {
+    const ask = `!window.dispatchEvent(new CustomEvent("humane:open", {cancelable: true, detail: {url: ${JSON.stringify(url.href)}}}))`
+    const taken = await Promise.race([
+      win.webContents.executeJavaScript(ask, true).catch(() => false),
+      new Promise((resolve) => setTimeout(() => resolve(false), 2000)),
+    ])
+    if (!taken && !win.isDestroyed()) win.loadURL(url.href)
+  }
   app.on("second-instance", (_event, argv) => {
-    if (!win) return
+    if (!win || win.isDestroyed()) return
     const page = pageIn(argv)
     if (page && openPage) return openPage(page)
     const back = handOffIn(argv)
+    const link = linkIn(argv)
     if (back && back.origin === site.origin) win.loadURL(back.href)
+    // The bare site (a key, the menu entry) only brings the window forward.
+    else if (link?.origin === site.origin && (link.pathname !== "/" || link.search || link.hash)) handOff(link)
     if (win.isMinimized()) win.restore()
+    win.show()
     win.focus()
   })
   app.whenReady().then(() => {
@@ -226,23 +255,43 @@ else {
       w.focus()
       return true
     })
+    const originOf = (u) => {
+      try { return new URL(u).origin } catch { return null }
+    }
     // The page going to the sign-in (a link, a script, its server's redirect): the browser signs in.
     const toBrowser = (event) => {
       if (!event.isMainFrame || !isAuthorize(event.url)) return
       event.preventDefault()
       signInInBrowser(event.url)
     }
+    // A page of the window's own site leaving it (a link, a script) goes to the OS,
+    // the accounts' pages (sign-out) and its server's redirects (an OAuth connect) stay.
+    const leaving = (wc, home) => (event) => {
+      if (!event.isMainFrame) return
+      if (isAuthorize(event.url)) return toBrowser(event)
+      const to = originOf(event.url)
+      if (!/^https?:/.test(to ?? "") || to === home || to === ACCOUNTS) return
+      if (originOf(wc.getURL()) !== home) return
+      event.preventDefault()
+      shell.openExternal(event.url)
+    }
     // The main window and each one opened from it: what it may open, the
-    // sign-in, the keys.
-    const dress = (w) => {
+    // sign-in, the keys. home: the site its pages are of (the Review window's is Review).
+    const dress = (w, home = site.origin) => {
       w.webContents.setWindowOpenHandler(({ url, disposition }) => {
+        const to = originOf(url)
         if (isAuthorize(url)) signInInBrowser(url)
-        else if (own(url) || disposition === "new-window") return { action: "allow", overrideBrowserWindowOptions: frameless }
+        // Flow looking for its preview window by name (open("", name)): none, so no window.
+        else if (url === "" || url === "about:blank") {}
+        // From the Review window, a link of the site goes to the main window.
+        else if (to === site.origin && home !== site.origin) app.emit("second-instance", null, [url])
+        else if (to === home || (to === REVIEW && disposition === "new-window"))
+          return { action: "allow", overrideBrowserWindowOptions: frameless }
         else shell.openExternal(url)
         return { action: "deny" }
       })
-      w.webContents.on("did-create-window", dress)
-      w.webContents.on("will-navigate", toBrowser)
+      w.webContents.on("did-create-window", (child, { url }) => dress(child, originOf(url) === REVIEW ? REVIEW : site.origin))
+      w.webContents.on("will-navigate", leaving(w.webContents, home))
       w.webContents.on("will-redirect", toBrowser)
       w.webContents.on("before-input-event", (event, input) => {
         if (input.type !== "keyDown") return
@@ -262,7 +311,7 @@ else {
     win.loadURL(launchedWith && launchedWith.origin === site.origin ? launchedWith.href : site.href)
     openPage = (url) => {
       const w = new BrowserWindow({ width: 1000, height: 900, ...frameless })
-      dress(w)
+      dress(w, url.origin === REVIEW ? REVIEW : site.origin)
       w.loadURL(url.href)
       w.focus()
     }
