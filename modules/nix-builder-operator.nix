@@ -13,7 +13,10 @@
 let
   generators = config.clan.core.vars.generators;
   stateDir = "/var/lib/nix-builder";
-  sshConfig = "${stateDir}/ssh_config";
+  # The CLI's user owns the file; ssh refuses an included file owned by
+  # anyone but root or the user running it, so root's ssh (every updater's
+  # git fetch) failed while aule was up. Each user includes only its own.
+  sshConfig = "${stateDir}/ssh_config.beat";
 
   # aule's host key is a clan var, so it is the same on every server made
   # from the snapshot. Read from the repo: gondor's config cannot see
@@ -60,7 +63,7 @@ in
   # Keepalives notice a server that deleted itself mid-build in ~1 min.
   programs.ssh.extraConfig = ''
     Match all
-    Include ${sshConfig}
+    Include ${stateDir}/ssh_config.%u
     Host aule
       HostName aule.invalid
       HostKeyAlias aule
@@ -72,7 +75,10 @@ in
     publicKey = lib.fileContents hostKeyFile;
   };
 
-  systemd.tmpfiles.rules = [ "d ${stateDir} 0755 beat users -" ];
+  systemd.tmpfiles.rules = [
+    "d ${stateDir} 0755 beat users -"
+    "r ${stateDir}/ssh_config"
+  ];
 
   # aule deletes itself without telling gondor; this drops the stale
   # address within a minute. It only calls the API while an address is
