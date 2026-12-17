@@ -162,6 +162,12 @@ else {
     // The microphone (dictation), notifications, the clipboard: the site's own pages may.
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, done, details) => done(own(details.requestingUrl)))
     session.defaultSession.setPermissionCheckHandler((_wc, _perm, origin) => own(origin))
+    // Screen capture: the site's own pages may capture their own window, with no picker (Flow's preview clips).
+    session.defaultSession.setDisplayMediaRequestHandler((request, done) => {
+      try {
+        done(request.frame && own(request.frame.url) ? { video: request.frame } : {})
+      } catch {}
+    })
     saveDownloads(session.defaultSession)
     const frameless = { frame: false, backgroundColor: background, webPreferences: { preload: path.join(__dirname, "preload.js"), spellcheck } }
     win = new BrowserWindow({ width: 1600, height: 1000, ...frameless })
