@@ -5,6 +5,14 @@
 # A port in source mode powers an accessory. Five driver
 # reloads during discharge failed to restore charging. Retry only if Linux
 # has lost all four ports, once per boot, to recover port reporting.
+#
+# On Dec 15 the Studio Display came up with gondor still the source on its
+# port: the first contract, then no power role swap, so no AC for as long as
+# it stayed plugged in (a replug fixed it). A port that powers a partner which
+# can itself charge the laptop, with AC off, is that state; writing "sink" to
+# its power_role asks the PD controller for the swap. The display refuses a
+# swap the other way (Dec 17), so the request reaches it, but whether it
+# takes this one from the stuck state is still to be seen.
 { pkgs, ... }:
 let
   watchdog = pkgs.writeShellApplication {
@@ -14,9 +22,12 @@ let
       pkgs.kmod
       pkgs.systemd
       pkgs.framework-tool
+      pkgs.util-linux
+      pkgs.libnotify
     ];
     text = ''
       psy=/sys/class/power_supply
+      typec=/sys/class/typec
       read_attr() { cat "$1" 2>/dev/null || echo "?"; }
 
       # The bracketed word of e.g. "source [sink]".
@@ -76,6 +87,70 @@ let
         echo "--- end ($1)"
       }
 
+      # Whether a partner offers to supply 15 V or more, i.e. could charge
+      # the laptop (an accessory offers nothing, a phone at most 9 V).
+      can_charge() {
+        local cap mv
+        for cap in "$1"/usb_power_delivery/source-capabilities/*_supply; do
+          mv=$(read_attr "$cap/voltage")
+          [[ "$mv" == "?" ]] && mv=$(read_attr "$cap/maximum_voltage")
+          mv=''${mv%mV}
+          [[ "$mv" =~ ^[0-9]+$ ]] && (( mv >= 15000 )) && return 0
+        done
+        return 1
+      }
+
+      # Ports stuck as the source for a partner that could charge us, AC off.
+      stuck_ports() {
+        local port
+        [[ "$(read_attr $psy/ACAD/online)" == 0 ]] || return 0
+        for port in "$typec"/port[0-9]; do
+          [[ -e "$port-partner" ]] || continue
+          [[ "$(selected "$port/power_role")" == source ]] || continue
+          can_charge "$port-partner" && echo "''${port##*/}"
+        done
+        return 0
+      }
+
+      notify_user() {
+        local uid
+        uid=$(id -u beat 2>/dev/null) || return 0
+        [[ -S /run/user/$uid/bus ]] || return 0
+        runuser -u beat -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+          notify-send --urgency=critical --app-name=Charging --icon=battery-caution "$1" "$2" ||
+          echo "notify-send failed"
+      }
+
+      # A stuck port gets a swap after 15 s, at most three per stuck spell
+      # (a replug or AC coming back ends one), then a notification.
+      declare -A stuck_since=() swaps=()
+      recover_stuck() {
+        local now=$1 name err stuck
+        stuck=" $(stuck_ports | tr '\n' ' ')"
+        for name in "''${!stuck_since[@]}"; do
+          [[ "$stuck" == *" $name "* ]] || unset "stuck_since[$name]" "swaps[$name]"
+        done
+        for name in $stuck; do
+          [[ -n "''${stuck_since[$name]:-}" ]] || { stuck_since[$name]=$now; swaps[$name]=0; }
+          (( now - stuck_since[$name] >= 15 && swaps[$name] < 3 )) || continue
+          swaps[$name]=$(( swaps[$name] + 1 ))
+          dump "$name powers a charger with AC off, swap ''${swaps[$name]}/3"
+          if err=$( { echo sink > "$typec/$name/power_role"; } 2>&1 ); then
+            echo "$name: swap to sink accepted"
+          else
+            echo "$name: swap to sink failed: $err"
+          fi
+          sleep 5
+          if [[ "$(read_attr $psy/ACAD/online)" == 1 ]]; then
+            echo "$name: charging after swap ''${swaps[$name]}"
+          elif (( swaps[$name] == 3 )); then
+            echo "$name: not charging after 3 swaps"
+            notify_user "Not charging" "The display on USB-C $name is plugged in but not charging the laptop, and a power role swap did not help. Replug its cable."
+          fi
+          stuck_since[$name]=$(date +%s)
+        done
+      }
+
       have_ports() {
         local port
         for port in /sys/class/typec/port[0-9]; do
@@ -118,6 +193,9 @@ let
         if [[ -f "$runtime/event" ]] && mv "$runtime/event" "$runtime/pending" 2>/dev/null; then
           dump "EC event: $(read_attr "$runtime/pending")"
         fi
+        recover_stuck "$now"
+        # Swaps and dumps take a while: not a wake.
+        last_tick=$(date +%s)
 
         if have_ports; then
           missing_since=""
