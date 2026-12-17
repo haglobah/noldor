@@ -892,11 +892,11 @@
         "portless": "portless"
       },
       "locked": {
-        "lastModified": 1797489795,
-        "narHash": "sha256-6qGeMii7bOgGl6n0ZnBNSwjueVKqu1zfwkoIdjJlhKs=",
+        "lastModified": 1797490117,
+        "narHash": "sha256-Hg2haoWfgxH9HGbX09BbL1znAJwl7UfBfZVbMJMDuTs=",
         "ref": "refs/heads/main",
-        "rev": "cf6ccdbab00401348cb85bafcb982f4798744c53",
-        "revCount": 1177,
+        "rev": "d3b9471f254a20597ead3c369f1df556f0d5d0c7",
+        "revCount": 1178,
         "type": "git",
         "url": "ssh://git@github.com/haglobah/ht.git"
       },
