@@ -66,17 +66,11 @@ in
               before its first paint. null: frameless-app's default, Flow's.
             '';
           };
-          options.spellcheck = lib.mkOption {
-            type = lib.types.bool;
-            default = true;
-            description = "Whether Electron underlines misspelled words in the site's fields.";
-          };
           options.flags = lib.mkOption {
             type = lib.types.str;
             readOnly = true;
             default =
-              lib.optionalString (config.background != null) " --frameless-background=${config.background}"
-              + lib.optionalString (!config.spellcheck) " --frameless-no-spellcheck";
+              lib.optionalString (config.background != null) " --frameless-background=${config.background}";
             description = "frameless-app's options for the site, after its url.";
           };
           options.command = lib.mkOption {
@@ -95,17 +89,14 @@ in
   config.framelessApps = {
     "todos.humane.tools" = {
       title = "Todos";
-      spellcheck = false;
       background = "f4f4f5";
     };
     "mail.humane.tools" = {
       title = "Mail";
-      spellcheck = false;
       background = "f6f5f1";
     };
     "time.humane.tools" = {
       title = "Time";
-      spellcheck = false;
       background = "f6f5f1";
     };
     "flow.humane.tools".title = "Flow";

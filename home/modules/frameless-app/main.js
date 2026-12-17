@@ -16,9 +16,10 @@
 // the main one (run-or-raise's keys for Flow's preview and Review windows,
 // when there is none). Reload and zoom keep their usual keys, devtools only
 // F12 (Ctrl+Shift+I, a slip from Flow's Ctrl+I, is the page's); every other
-// key is the page's. A download (the page's or one of its frames') goes
-// straight to the Downloads folder, as in Chrome, and a notification says so; a click on
-// it shows the file. Electron's own way, a save dialog, never showed.
+// key is the page's. Electron's spellchecker is off: no red underlines (Flow's
+// and Mail's Writegood marks are the pages' own). A download (the page's or
+// one of its frames') goes straight to the Downloads folder, as in Chrome, and
+// a notification says so; a click on it shows the file. Electron's own way, a save dialog, never showed.
 //
 // Sign-in at humane.tools accounts happens in the system browser (ht's
 // ADR-010): the window never shows the provider's authorize page, it opens
@@ -108,8 +109,6 @@ if (!site) process.exit(1)
 // The window's color before the page paints, the site's own: --frameless-background=rrggbb.
 const backgroundArg = process.argv.find((a) => /^--frameless-background=[0-9a-f]{6}$/i.test(a))
 const background = backgroundArg ? "#" + backgroundArg.split("=")[1] : "#24201d"
-// No red underlines from Electron's spellchecker: --frameless-no-spellcheck (the ht apps).
-const spellcheck = !process.argv.includes("--frameless-no-spellcheck")
 
 // The window's class (X11) and app_id (Wayland) is the name in the
 // package.json frameless-app writes for the site: its host, dots as dashes.
@@ -201,7 +200,7 @@ else {
       } catch {}
     })
     saveDownloads(session.defaultSession)
-    const frameless = { frame: false, backgroundColor: background, webPreferences: { preload: path.join(__dirname, "preload.js"), spellcheck } }
+    const frameless = { frame: false, backgroundColor: background, webPreferences: { preload: path.join(__dirname, "preload.js"), spellcheck: false } }
     win = new BrowserWindow({ width: 1600, height: 1000, ...frameless })
     let tracing = null
     let tracedAt = 0
