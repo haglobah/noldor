@@ -66,6 +66,7 @@ const AUTHORIZE_PATH = "/api/auth/oauth2/authorize"
 const SCHEME = "humane-desktop"
 // The one other site that opens in a frameless window: Flow's Review, as a popup it asks for.
 const REVIEW = new URL(process.env.FRAMELESS_REVIEW_URL || "https://review.humane.tools").origin
+const APPS_DOMAIN = process.env.FRAMELESS_APPS_DOMAIN || "humane.tools"
 
 // A sign-in coming back: the callback url, if it is one (http(s), with a state).
 const handOffOf = (arg) => {
@@ -275,6 +276,18 @@ else {
       event.preventDefault()
       shell.openExternal(event.url)
     }
+    // A server's redirect follows in the window (an OAuth connect), but one to another of
+    // the apps (a consent's answer, e.g. Todos to Time's callback) goes to that app's window.
+    const redirected = (home) => (event) => {
+      if (!event.isMainFrame) return
+      if (isAuthorize(event.url)) return toBrowser(event)
+      let to
+      try { to = new URL(event.url) } catch { return }
+      if (to.origin === home || to.origin === ACCOUNTS || !/^https?:$/.test(to.protocol)) return
+      if (to.hostname !== APPS_DOMAIN && !to.hostname.endsWith("." + APPS_DOMAIN)) return
+      event.preventDefault()
+      shell.openExternal(event.url)
+    }
     // The main window and each one opened from it: what it may open, the
     // sign-in, the keys. home: the site its pages are of (the Review window's is Review).
     const dress = (w, home = site.origin) => {
@@ -292,7 +305,7 @@ else {
       })
       w.webContents.on("did-create-window", (child, { url }) => dress(child, originOf(url) === REVIEW ? REVIEW : site.origin))
       w.webContents.on("will-navigate", leaving(w.webContents, home))
-      w.webContents.on("will-redirect", toBrowser)
+      w.webContents.on("will-redirect", redirected(home))
       w.webContents.on("before-input-event", (event, input) => {
         if (input.type !== "keyDown") return
         const mod = input.control || input.meta
