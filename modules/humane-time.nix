@@ -63,6 +63,9 @@ in
     extraEnvironmentFiles = [
       config.clan.core.vars.generators.humane-accounts-time.files.time_env.path
       config.clan.core.vars.generators.humane-time-service.files.time_env.path
+      # Mail's Google client (./humane-mail.nix): Time reads Google calendars
+      # with it; its redirect URIs list https://time.humane.tools/api/google/callback.
+      config.clan.core.vars.generators.humane-mail-google.files.google_env.path
     ];
     autoUpdate = {
       enable = true;
