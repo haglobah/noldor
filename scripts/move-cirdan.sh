@@ -29,12 +29,11 @@ need_new() { [[ -n $NEW ]] || { echo "usage: $0 $cmd NEW_IP" >&2; exit 2; }; }
 # would report a second cirdan. Masked in /run, so the cutover's reboot lifts it.
 APPS=(
   hotlustre.service hotlustre-review.service flow-update-hotlustre.service
-  pushout-notes.service pushout-notes-sync.service
   todos-voice-worker.service vmagent.service caddy.service
 )
 
 # Everything else in /var/lib comes from the config or the vars.
-VAR_LIB=(caddy flow-backup nix-builder notable-apk private/pushout-notes pushout-notes-updater review-backup tor updater-alerts)
+VAR_LIB=(caddy flow-backup nix-builder notable-apk review-backup tor updater-alerts)
 
 hold() {
   "$@" "systemctl mask --runtime --now ${APPS[*]} && systemctl stop '*.timer' && systemctl stop user@1000.service"
@@ -74,7 +73,7 @@ case $cmd in
     until ssh_new 'systemctl is-active hotlustre.service' 2>/dev/null; do sleep 5; done
     cat <<MSG
 The new cirdan runs with the data. Now in Cloudflare (DNS only, grey cloud), the A records to $NEW:
-  flow.humane.tools  notes.humane.tools  review.humane.tools
+  flow.humane.tools  review.humane.tools
   beathagenlocher.com  www.beathagenlocher.com  preview.beathagenlocher.com
 Then clan.nix and modules/flow-gondor.nix get the new IP, and gondor a \`clan machines update gondor\`.
 MSG

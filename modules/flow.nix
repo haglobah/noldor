@@ -131,7 +131,7 @@ in
     # a bearer token the version checks; no sign-in, no cookies there.
     bearerPaths = [ "/api/patches" ];
     # Above it the unit is throttled and its page cache reclaimed, so the
-    # rest of the 16 GB (Review's 1G, pushout-notes-sync, nix builds in
+    # rest of the 16 GB (Review's 1G, nix builds in
     # nix-daemon's cgroup, the kernel) keeps room. On 2026-11-19 with seven
     # agents at work: 7.8G anon + 2.5G cache, 13.7G peak. No MemoryMax: the
     # agents' claude CLIs and browsers run in this cgroup; one comes after a
@@ -233,6 +233,35 @@ in
       RandomizedDelaySec = "2min";
     };
   };
+
+  # Flow's data (notes, chats, model, version graph) in cirdan's nightly borg
+  # backup (clan.nix). What a build or a sync makes again stays out: drafts,
+  # the version builds, the core's local state snapshots (borg keeps its own
+  # history), the preview's lab databases. stats/visits.sqlite is live in WAL
+  # mode: an online copy goes along.
+  clan.core.state.flow = {
+    folders = [ cfg.dataDir ];
+    preBackupScript = "${pkgs.writeShellScript "flow-stats-snapshot" ''
+      set -eu
+      stats=${cfg.dataDir}/appdata/stats
+      [ -e $stats/visits.sqlite ] || exit 0
+      ${pkgs.coreutils}/bin/install -d -o beat -g users $stats/backup
+      ${lib.getExe pkgs.sqlite} $stats/visits.sqlite ".backup '$stats/backup/visits.sqlite'"
+      ${pkgs.coreutils}/bin/chown beat:users $stats/backup/visits.sqlite
+    ''}";
+  };
+  services.borgbackup.jobs.storagebox.exclude = map (p: "${cfg.dataDir}/${p}") [
+    "appdata/drafts"
+    "appdata/app-drafts"
+    "appdata/preview/lightcone-commons"
+    "appdata/browser"
+    "appdata/tmp"
+    "appdata/stats/visits.sqlite*"
+    "core/builds"
+    "core/snapshots"
+    "staging"
+    "tmp"
+  ];
 
   services.caddy = {
     enable = true;

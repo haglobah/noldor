@@ -113,8 +113,7 @@ in
     # humane.tools accounts as an OIDC provider (ht's docs/adr/ADR-005, stage
     # 2): sign-in moves to accounts.humane.tools (DNS: A record to orthanc,
     # DNS-only). Todos, Mail, Notable, Links and Time are its clients. The shared cookie
-    # below stays until stage 3: Flow's core and notes.humane.tools still sign
-    # in with it.
+    # below stays until stage 3: Flow's core still signs in with it.
     accountsDomain = "accounts.humane.tools";
     mailOrigins = [ "https://mail.humane.tools" ];
     # Notable on formenos (./notable.nix).
@@ -129,12 +128,10 @@ in
     # carry over to Mail; the prefix is new, so every user signs in once more
     # after the first rollout. Mail's origin must be trusted or Better Auth
     # refuses its proxied cookie-bearing requests (sign-out) as "Invalid origin".
-    # Notes on pushout (./pushout-notes.nix) signs in the same way.
     sharedCookieDomain = "humane.tools";
     cookiePrefix = "humane-shared";
     trustedOrigins = [
       "https://mail.humane.tools"
-      "https://notes.humane.tools"
       # hotlustre on cirdan (./flow.nix), and its Review app (./review.nix)
       "https://flow.humane.tools"
       "https://review.humane.tools"

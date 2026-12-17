@@ -158,7 +158,7 @@ in
           rsh = "ssh -p 23 -oStrictHostKeyChecking=accept-new -i /run/secrets/vars/per-machine/orthanc/borgbackup/borgbackup.ssh";
         };
       };
-      # For pushout-notes (./modules/pushout-notes.nix).
+      # For Flow's data (./modules/flow.nix).
       roles.client.machines."cirdan".settings = {
         destinations."storagebox" = {
           repo = "u366465-sub5@u366465-sub5.your-storagebox.de:/./borgbackup/cirdan";
@@ -221,7 +221,6 @@ in
           ./modules/humane-mail.nix
           inputs.ht.nixosModules.time
           ./modules/humane-time.nix
-          ./modules/agents-container.nix
           inputs.media-inbox.nixosModules.worker
           ./modules/links-worker.nix
           ./modules/updater-alerts.nix
@@ -303,9 +302,6 @@ in
           ./modules/projects-housekeeping.nix
           # Notable's APKs for the tablet's updater, at flow.humane.tools/notable/.
           ./modules/notable-apk.nix
-          # The hub hotlustre's notes sync through, until they sync directly.
-          inputs.pushout.nixosModules.notes
-          ./modules/pushout-notes.nix
           ./modules/updater-alerts.nix
           # `nix-builder up` for the agent's orthanc deploys, built on aule.
           ./modules/nix-builder-operator.nix

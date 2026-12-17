@@ -1,15 +1,15 @@
 # A failed Todo, Mail or Time updater run on orthanc posts to the same secret
 # ntfy.sh topic that Gatus pages on (./monitoring.nix). The updater's
 # OnFailure unit says whether it rolled back, and quotes the failed run's
-# log. On cirdan only the var is used, by pushout-notes' updater
-# (./pushout-notes.nix); the services below are set where they exist.
+# log. On cirdan only the var is used, by Flow and Review (./flow.nix,
+# ./review.nix); the services below are set where they exist.
 #
 # The topic is copied once from the gatus var instead of prompted again:
 #   clan vars get formenos gatus/env_file | clan vars set <machine> updater-alerts/env_file
 #
-# Fetch failures are gated here, until the updater (ht's nix/updater, ported
-# to pushout's notes/nix/updater) gates them itself. On 2026-11-10 a
-# thrashing orthanc made every updater's `git fetch` fail on most ticks; each
+# Fetch failures are gated here, until the updater (ht's nix/updater) gates
+# them itself. On 2026-11-10 a thrashing orthanc made every updater's
+# `git fetch` fail on most ticks; each
 # failure posted and each good tick after it posted "healthy again", ~150
 # messages that used up ntfy.sh's daily quota and dropped Gatus' pages. A
 # fetch failure (git exits 128, or curl 6/7/28, before any build) now posts only once it has
@@ -50,11 +50,6 @@ let
       name = "humane-time-prod";
       enable = (config.services.humane-time.instances.prod or { enable = false; }).enable;
       au = config.services.humane-time.instances.prod.autoUpdate;
-    }
-    ++ lib.optional (options.services ? pushout-notes) {
-      name = "pushout-notes";
-      inherit (config.services.pushout-notes) enable;
-      au = config.services.pushout-notes.autoUpdate;
     };
 
   # ExecStopPost of the updater: systemd sets SERVICE_RESULT and EXIT_STATUS
