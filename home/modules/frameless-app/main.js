@@ -31,6 +31,7 @@ const fs = require("node:fs")
 const os = require("node:os")
 const path = require("node:path")
 const zlib = require("node:zlib")
+const { pipeline } = require("node:stream/promises")
 
 const TRACE = {
   recording_mode: "record-continuously",
@@ -52,6 +53,7 @@ const TRACE = {
   ],
 }
 const TRACE_EVERY_MS = 4 * 60 * 1000
+const HEAP_EVERY_MS = 6 * 60 * 60 * 1000
 
 const ACCOUNTS = new URL(process.env.FRAMELESS_ACCOUNTS_URL || "https://accounts.humane.tools").origin
 const AUTHORIZE_PATH = "/api/auth/oauth2/authorize"
@@ -192,6 +194,24 @@ else {
       try {
         const json = await fs.promises.readFile(file)
         return await new Promise((resolve, reject) => zlib.gzip(json, (e, gz) => (e ? reject(e) : resolve(gz))))
+      } finally {
+        fs.rmSync(file, { force: true })
+      }
+    })
+    // A heap snapshot of the asking page, gzipped, at most one in HEAP_EVERY_MS: Flow asks when
+    // a version it swapped out stays alive (flow: client/extensions/stalls.ts), for what holds it.
+    let heapAt = 0
+    ipcMain.handle("frameless:heap-snapshot", async (event) => {
+      if (!own(event.senderFrame?.url) || Date.now() - heapAt < HEAP_EVERY_MS) return null
+      heapAt = Date.now()
+      const file = path.join(os.tmpdir(), `frameless-heap-${process.pid}-${heapAt}.heapsnapshot`)
+      try {
+        await event.sender.takeHeapSnapshot(file)
+        const parts = []
+        await pipeline(fs.createReadStream(file), zlib.createGzip(), async function* (gz) {
+          for await (const part of gz) parts.push(part)
+        })
+        return Buffer.concat(parts)
       } finally {
         fs.rmSync(file, { force: true })
       }

@@ -9,6 +9,8 @@ const { contextBridge, ipcRenderer } = require("electron")
 contextBridge.exposeInMainWorld("framelessShell", {
   watchFreezes: () => ipcRenderer.invoke("frameless:watch-freezes"),
   freezeTrace: () => ipcRenderer.invoke("frameless:freeze-trace"),
+  // A heap snapshot of this page, gzipped (main.js), when a swapped-out version stays alive.
+  heapSnapshot: () => ipcRenderer.invoke("frameless:heap-snapshot"),
   // Electron ignores a page's window.focus(): the window comes forward from main.js.
   raise: () => ipcRenderer.invoke("frameless:raise"),
 })
