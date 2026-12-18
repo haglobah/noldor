@@ -16,7 +16,7 @@
 // the main one (run-or-raise's keys for Flow's preview and Review windows,
 // when there is none). Reload and zoom keep their usual keys, devtools only
 // F12 (Ctrl+Shift+I, a slip from Flow's Ctrl+I, is the page's); every other
-// key is the page's. Electron's spellchecker is off: no red underlines (Flow's
+// key is the page's. A page whose renderer dies loads again. Electron's spellchecker is off: no red underlines (Flow's
 // and Mail's Writegood marks are the pages' own). A download (the page's or
 // one of its frames') goes straight to the Downloads folder, as in Chrome, and
 // a notification says so; a click on it shows the file. Electron's own way, a save dialog, never showed.
@@ -305,6 +305,16 @@ else {
       w.webContents.on("did-create-window", (child, { url }) => dress(child, originOf(url) === REVIEW ? REVIEW : site.origin))
       w.webContents.on("will-navigate", leaving(w.webContents, home))
       w.webContents.on("will-redirect", redirected(home))
+      // A renderer that died (out of memory: Flow's, Dec 18) leaves the window black, its keys
+      // with it (Ctrl+R reaches no page): the page loads again, at most once a minute.
+      let goneAt = 0
+      w.webContents.on("render-process-gone", (_event, { reason, exitCode }) => {
+        console.error(`frameless-app: the renderer of ${w.webContents.getURL()} is gone (${reason}, exit ${exitCode})`)
+        if (reason === "clean-exit") return
+        const wait = Math.max(500, goneAt + 60_000 - Date.now())
+        goneAt = Date.now() + wait
+        setTimeout(() => w.isDestroyed() || w.webContents.reload(), wait)
+      })
       w.webContents.on("before-input-event", (event, input) => {
         if (input.type !== "keyDown") return
         const mod = input.control || input.meta
