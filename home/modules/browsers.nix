@@ -11,7 +11,10 @@ let
     "x-scheme-handler/https"
     "text/html"
   ];
-  browserState = "${config.xdg.stateHome}/humane-open/browser";
+  # Where humane-open sends every link that is not an app's: the system
+  # browser. Declared, not read from mimeapps.list at activation: there,
+  # outside the GNOME session, xdg-mime answered Chromium (Dec 17).
+  browser = "firefox.desktop";
 in
 {
   imports = [
@@ -152,17 +155,13 @@ in
     '')
     # The default browser (below): a link of a humane.tools app opens in the
     # app's own window (frameless-app hands it to the running page), Links' in
-    # Links Desktop; every other link in the browser that was the default
-    # before, as activation recorded it. It never goes back through xdg-open,
-    # which would call it again.
+    # Links Desktop; every other link in the system browser. It never goes
+    # back through xdg-open, which would call it again.
     (pkgs.writeShellScriptBin "humane-open" ''
       PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.gnused pkgs.glib ]}:$PATH
       browser() {
-        local id
-        id=$(cat "${browserState}" 2>/dev/null)
-        case "$id" in "" | humane-open.desktop) id=firefox.desktop ;; esac
         for d in "''${XDG_DATA_HOME:-$HOME/.local/share}" $(printf '%s' "''${XDG_DATA_DIRS:-/run/current-system/sw/share}" | tr : ' '); do
-          [ -f "$d/applications/$id" ] && exec gio launch "$d/applications/$id" "$@"
+          [ -f "$d/applications/${browser}" ] && exec gio launch "$d/applications/${browser}" "$@"
         done
         exec ${config.programs.firefox.finalPackage}/bin/firefox "$@"
       }
@@ -220,15 +219,9 @@ in
 
   # humane-open the default for links and web pages, set in mimeapps.list as
   # GNOME's Settings would (home-manager's xdg.mimeApps would take over the
-  # whole file and its other choices). The handler it replaces is kept as the
-  # browser humane-open sends the rest to; Firefox if there was none.
+  # whole file and its other choices).
   config.home.activation.humaneOpen = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    current=$(${pkgs.xdg-utils}/bin/xdg-mime query default x-scheme-handler/https 2>/dev/null || true)
-    run mkdir -p "$(dirname "${browserState}")"
-    case "$current" in
-      "" | humane-open.desktop) [ -s "${browserState}" ] || run sh -c 'echo firefox.desktop > "${browserState}"' ;;
-      *) run sh -c 'echo "$1" > "${browserState}"' - "$current" ;;
-    esac
+    run rm -rf "${config.xdg.stateHome}/humane-open"
     run ${pkgs.xdg-utils}/bin/xdg-mime default humane-open.desktop ${lib.concatStringsSep " " browserTypes}
   '';
 
