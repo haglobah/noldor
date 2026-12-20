@@ -1,0 +1,7 @@
+{
+  "uuid": "which-key@noldor",
+  "name": "Which Key",
+  "description": "Show the configured keybindings in an overlay.",
+  "shell-version": ["50", "51"],
+  "settings-schema": "org.gnome.shell.extensions.which-key"
+}

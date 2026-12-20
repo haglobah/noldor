@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.which-key" path="/org/gnome/shell/extensions/which-key/">
+    <key name="toggle-which-key" type="as">
+      <default><![CDATA[['<Super>slash']]]></default>
+      <summary>Show or hide the keybindings</summary>
+    </key>
+  </schema>
+</schemalist>

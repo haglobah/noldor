@@ -23,6 +23,7 @@
     ./modules/screen-above.nix
     ./modules/screencast-clipboard.nix
     ./modules/protonvpn.nix
+    ./modules/which-key.nix
     ./modules/zen.nix
     ./secrets.nix
 

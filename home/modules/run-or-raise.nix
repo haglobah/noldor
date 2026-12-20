@@ -3,6 +3,7 @@
 #
 # Line format: shortcut[:mode],command,[wm_class],[title]
 # wm_class and title are case sensitive; regexes go between slashes.
+# label is the key's name in the Super+/ overlay (which-key.nix).
 # How to know a window's wm_class? Use xprop or the looking glass tool.
 { config, lib, ... }:
 
@@ -38,6 +39,7 @@ let
       command,
       wmClass ? "",
       title ? "",
+      ...
     }:
     "${key}:${mode},${command},${wmClass},${title}";
 
@@ -45,45 +47,70 @@ let
   apps = [
     {
       key = "<Super>t";
+      label = "Kitty";
       command = "kitty --listen-on unix:@mykitty";
       wmClass = "kitty";
     }
     {
       key = "<Super>y";
+      label = "Linphone";
       command = "linphone";
     }
     {
       key = "<Super>s";
+      label = "Signal";
       command = "signal-desktop";
       wmClass = "signal";
     }
     {
       key = "<Super>v";
+      label = "Discord";
       command = "discord";
       wmClass = "discord";
     }
     {
       key = "<Super>k";
+      label = "Slack";
       command = "slack";
       wmClass = "slack";
     }
     {
       key = "<Super>p";
+      label = "Files";
       command = "pcmanfm";
       wmClass = "pcmanfm";
     }
-    ({ key = "<Super>h"; } // framelessApp "todos.humane.tools")
+    (
+      {
+        key = "<Super>h";
+        label = "Todos";
+      }
+      // framelessApp "todos.humane.tools"
+    )
     # Super+u is a placeholder until Beat picks Time's key (free: a, q, u, x;
     # GNOME has Super+a).
-    ({ key = "<Super>u"; } // framelessApp "time.humane.tools")
+    (
+      {
+        key = "<Super>u";
+        label = "Time";
+      }
+      // framelessApp "time.humane.tools"
+    )
     # Links' desktop app (machines/gondor/config.nix); its X11 class and
     # Wayland app id are links-desktop.
     {
       key = "<Super>comma";
+      label = "Links";
       command = "links-desktop";
       wmClass = "links-desktop";
     }
-    ({ key = "<Super>m"; } // framelessApp "mail.humane.tools")
+    (
+      {
+        key = "<Super>m";
+        label = "Mail";
+      }
+      // framelessApp "mail.humane.tools"
+    )
   ];
 
   # Apps whose windows are split between shortcuts: each claim grabs the
@@ -101,17 +128,20 @@ let
     {
       generic = {
         key = "<Super>i";
+        label = "Flow";
       }
       // framelessApp "flow.humane.tools";
       claims = [
         {
           # As the preview pane's Mod-b in Flow.
           key = "<Super>b";
+          label = "Flow preview";
           command = "${flow.command} --frameless-window=https://flow.humane.tools/#preview";
           titles = [ "^Preview · flow$" ];
         }
         {
           key = "<Super>r";
+          label = "Review";
           command = "${flow.command} --frameless-window=https://review.humane.tools/review";
           titles = [ "Review$" ];
         }
@@ -120,17 +150,20 @@ let
     {
       generic = {
         key = "<Super>f";
+        label = "Firefox";
         command = "firefox";
         wmClass = "firefox";
       };
       claims = [
         {
           key = "<Super>d";
+          label = "Calendar";
           command = "firefox --new-window=https://calendar.google.com";
           titles = [ "Google Calendar" ];
         }
         {
           key = "<Super>c";
+          label = "AI chats";
           command = "firefox --new-window=https://claude.ai";
           titles = [
             "claude\\.ai"
@@ -141,6 +174,7 @@ let
         }
         {
           key = "<Super>w";
+          label = "Messengers and dashboards";
           command = "firefox --new-window=https://web.whatsapp.com";
           titles = [
             "active-group\\.de"
@@ -157,12 +191,14 @@ let
     {
       generic = {
         key = "<Super>g";
+        label = "Chromium";
         command = "chromium";
         wmClass = "chromium-browser";
       };
       claims = [
         {
           key = "<Super>j";
+          label = "Video calls";
           command = "chromium-browser --new-window=https://jitsi.active-group.de";
           titles = [
             "Jitsi"
@@ -174,6 +210,7 @@ let
     {
       generic = {
         key = "<Super>e";
+        label = "Emacs";
         command = "emacs";
         # The Lucid build under Xwayland reported WM_CLASS "Emacs"; the pgtk
         # build reports its Wayland app_id, which is lowercase.
@@ -182,6 +219,7 @@ let
       claims = [
         {
           key = "<Super>o";
+          label = "Mycelium";
           command = ''emacs --name "mycelium"'';
           wmClass = "";
           titles = [ "mycelium" ];
@@ -203,6 +241,11 @@ let
     ) claims;
 in
 {
+  whichKey.bindings = map (app: {
+    inherit (app) label;
+    accelerator = app.key;
+  }) (apps ++ concatMap ({ generic, claims }: [ generic ] ++ claims) splitApps);
+
   home.file.".config/run-or-raise/shortcuts.conf".text =
     concatStringsSep "\n" (map line apps ++ concatMap splitAppLines splitApps) + "\n";
 }

@@ -9,4 +9,16 @@ in
 {
   home.packages = [ zen ];
   dconf.settings."org/gnome/shell".enabled-extensions = [ zen.extensionUuid ];
+  whichKey.bindings = [
+    {
+      label = "Zen mode";
+      extension = zen.extensionUuid;
+      setting = "enter-zen";
+    }
+    {
+      label = "Leave zen mode";
+      extension = zen.extensionUuid;
+      setting = "exit-zen";
+    }
+  ];
 }

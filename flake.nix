@@ -170,6 +170,9 @@
             # GNOME VM test of the zen extension (home/pkgs/zen).
             checks.zen = import ./tests/zen.nix { inherit pkgs; };
 
+            # GNOME VM test of the keybinding overlay (home/pkgs/which-key).
+            checks.which-key = import ./tests/which-key.nix { inherit pkgs; };
+
             # aule's idle/billing-hour self-deletion decision (clanServices/nix-builds).
             checks.nix-builder-reaper = import ./tests/nix-builder-reaper.nix { inherit pkgs; };
 

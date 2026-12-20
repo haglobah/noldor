@@ -1,0 +1,19 @@
+.which-key {
+    background-color: rgba(30, 30, 36, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 18px 24px;
+    margin-bottom: 24px;
+    spacing: 36px;
+    color: #f2f2f5;
+}
+
+.which-key-title {
+    color: rgba(242, 242, 245, 0.6);
+    font-weight: bold;
+}
+
+.which-key-key {
+    color: #8ab8ff;
+    font-weight: bold;
+}
