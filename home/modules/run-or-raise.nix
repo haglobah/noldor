@@ -52,6 +52,14 @@ let
       wmClass = "kitty";
     }
     {
+      key = "<Super>e";
+      label = "Emacs";
+      command = "emacs";
+      # The Lucid build under Xwayland reported WM_CLASS "Emacs"; the pgtk
+      # build reports its Wayland app_id, which is lowercase.
+      wmClass = "/^[Ee]macs$/";
+    }
+    {
       key = "<Super>s";
       label = "Signal";
       command = "signal-desktop";
@@ -199,25 +207,6 @@ let
             "Jitsi"
             "BigBlueButton"
           ];
-        }
-      ];
-    }
-    {
-      generic = {
-        key = "<Super>e";
-        label = "Emacs";
-        command = "emacs";
-        # The Lucid build under Xwayland reported WM_CLASS "Emacs"; the pgtk
-        # build reports its Wayland app_id, which is lowercase.
-        wmClass = "/^[Ee]macs$/";
-      };
-      claims = [
-        {
-          key = "<Super>o";
-          label = "Mycelium";
-          command = ''emacs --name "mycelium"'';
-          wmClass = "";
-          titles = [ "mycelium" ];
         }
       ];
     }

@@ -61,21 +61,6 @@ in
       };
     };
 
-    openclaw = {
-      module = {
-        name = "users";
-        input = "clan-core";
-      };
-      roles.default = {
-        machines.orthanc = { };
-        settings = {
-          user = "openclaw";
-          prompt = false;
-          share = true;
-        };
-      };
-    };
-
     # Plain NixOS modules for every machine.
     common = {
       module = {
@@ -227,6 +212,9 @@ in
           ./modules/cirdan-deploys.nix
           # The orthanc deploys' build host copies their closures in.
           ./modules/aule-deploys.nix
+
+          # inputs.colab.nixosModules.default
+          # ./modules/colab.nix
 
           ./modules/sslh.nix
           ./modules/catppuccin-cache.nix
