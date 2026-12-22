@@ -11,14 +11,12 @@
     inputs.catppuccin.homeModules.catppuccin
     inputs.agenix.homeManagerModules.default
 
-    # ./modules/ag.nix
     ./modules/browsers.nix
     ./modules/autostart.nix
     ./modules/registry.nix
     ./modules/run-or-raise.nix
     ./modules/school-networks.nix
     ./modules/emacs.nix
-    ./modules/mycelium-sync.nix
     ./modules/monitor-brightness.nix
     ./modules/screen-above.nix
     ./modules/screencast-clipboard.nix
@@ -103,14 +101,6 @@
         # Better haskell tooling
         inputs.hx.packages.${stdenv.hostPlatform.system}.default
 
-        # NOTE: Enable gastown as soon as go 1.25.6 is here
-        # Even though go 1.25.7 is here, the derivation is still broken –
-        # a local checkout works for now.
-        inputs.gastown.packages.${stdenv.hostPlatform.system}.default
-        inputs.beads.packages.${stdenv.hostPlatform.system}.default
-        dolt
-        go
-
         # Install globally to make gleam-ts-mode happy
         gleam
 
@@ -125,14 +115,9 @@
 
         # other GUI Tools
         pcmanfm # a file viewer that just runs and doesn't wait ages for some search/tracker/miner database job that isn't there
-        zed-editor
         chromium
         librewolf
         # Electron apps whose logins hang on a keyring password (pkgs/keyring-gated).
-        (pkgs.callPackage ./pkgs/keyring-gated { } {
-          package = obsidian;
-          application = "obsidian";
-        })
         # Discord 1.0.171 runs its new updater on Linux, which looks for
         # modules under <host>/modules/<name>-<version> and so misses the
         # unversioned store modules nixpkgs ships: it dies at launch on
@@ -180,16 +165,12 @@
         # '')
       ]
       ++ [
-        inputs.nixpkgs-24-11.legacyPackages."x86_64-linux".linphone
         pkgs.gnomeExtensions.run-or-raise
       ];
 
     home.file = {
       ".config/custom-tab-title-from-file/config.json".source =
         dotfiles/custom-tab-title-from-file/config.json;
-
-      ".config/zed/settings.json".source = dotfiles/zed/settings.json;
-      ".config/zed/keymap.json".source = dotfiles/zed/keymap.json;
 
       ".config/opencode/tui.json".source = dotfiles/opencode/tui.json;
 
@@ -375,34 +356,6 @@
         git_protocol = "ssh";
 
         prompt = "enabled";
-      };
-    };
-
-    programs.ghostty = {
-      enable = true;
-      enableBashIntegration = true;
-      enableFishIntegration = true;
-      clearDefaultKeybinds = true;
-      settings = {
-        font-size = 10;
-        keybind = [
-          "ctrl+t=new_tab"
-          "alt+left=previous_tab"
-          "alt+right=next_tab"
-          "alt+shift+left=move_tab:-1"
-          "alt+shift+right=move_tab:1"
-          "ctrl+]=new_split:right"
-          "ctrl+[=new_split:down"
-          "shift+left=goto_split:left"
-          "shift+right=goto_split:right"
-          "shift+up=goto_split:up"
-          "shift+down=goto_split:down"
-          "ctrl+equal=reset_font_size"
-          "ctrl+minus=decrease_font_size:1"
-          # ctrl+s
-          # ctrl+g
-          # "ctrl+plus=increase_font_size:1"
-        ];
       };
     };
 

@@ -11,7 +11,4 @@ in
   "anthropic-api-key.age".publicKeys = my-machines;
   "google-api-key.age".publicKeys = my-machines;
   "bluesky-app-secret.age".publicKeys = my-machines;
-  "timetracking-secret.age".publicKeys = my-machines;
-  "arbeitszeiten-secret.age".publicKeys = my-machines;
-  "abrechenbare-zeiten-secret.age".publicKeys = my-machines;
 }

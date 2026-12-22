@@ -1,7 +1,6 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-unstable";
-    nixpkgs-24-11.url = "github:nixos/nixpkgs?ref=nixos-24.11";
 
     flake-parts.url = "github:hercules-ci/flake-parts";
     flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -53,12 +52,6 @@
       flake = false;
     };
 
-    # nix-starter-kit = {
-    #   url = "github:active-group/nix-starter-kit";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    #   inputs.home-manager.follows = "home-manager";
-    # };
-
     # Rust re-implementation of the Nix client (zimbatm). See machines/gondor.
     iets = {
       url = "github:numtide/iets";
@@ -68,13 +61,9 @@
     vimium-options.url = "github:uimataso/vimium-nixos";
 
     alles.url = "github:haglobah/alles";
-    gastown.url = "github:haglobah/gastown";
-    beads.url = "github:haglobah/beads";
     hx.url = "github:haglobah/hx";
-    nix-openclaw.url = "github:openclaw/nix-openclaw";
     ht.url = "git+ssh://git@github.com/haglobah/ht.git";
     media-inbox.url = "git+ssh://git@github.com/haglobah/media-inbox.git";
-    colab.url = "git+ssh://git@github.com/haglobah/colab.git?ref=noldor-deploy";
     notable.url = "git+ssh://git@github.com/haglobah/notable.git?ref=main&dir=web";
     notes.url = "git+ssh://git@github.com/haglobah/notes.git?ref=main";
     hotlustre.url = "git+ssh://git@github.com/haglobah/hotlustre.git?ref=main";

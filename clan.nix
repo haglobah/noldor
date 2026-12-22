@@ -228,9 +228,6 @@ in
           # The orthanc deploys' build host copies their closures in.
           ./modules/aule-deploys.nix
 
-          # inputs.colab.nixosModules.default
-          # ./modules/colab.nix
-
           ./modules/sslh.nix
           ./modules/catppuccin-cache.nix
           ./modules/metrics-shipper.nix
@@ -276,15 +273,6 @@ in
             home.username = "root";
             home.homeDirectory = "/root";
           };
-          # "openclaw" = {
-          #   imports = [
-          #     inputs.nix-openclaw.homeManagerModules.openclaw
-          #     ./home/modules/openclaw.nix
-          #   ];
-          #   home.stateVersion = "22.11";
-          #   home.username = "openclaw";
-          #   home.homeDirectory = "/home/openclaw";
-          # };
         };
       };
     cirdan =

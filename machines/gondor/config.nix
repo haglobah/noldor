@@ -32,7 +32,7 @@
     # inputs.orca.nixosModules.default
   ];
 
-  # Allow unfree packages (obsidian, discord, etc.)
+  # Allow unfree packages (discord, slack, etc.)
   nixpkgs.config.allowUnfree = true;
   nixpkgs.overlays = [
     inputs.agenix.overlays.default

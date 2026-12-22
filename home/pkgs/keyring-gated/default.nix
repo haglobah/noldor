@@ -1,8 +1,8 @@
 # Wraps an Electron app so it only starts while its safe-storage password in
 # the GNOME keyring can be read.
 #
-# Electron encrypts an app's local secrets (Signal's database key, Slack's and
-# Obsidian's logins) with a password it keeps in the keyring. A fingerprint
+# Electron encrypts an app's local secrets (Signal's database key, Slack's
+# logins) with a password it keeps in the keyring. A fingerprint
 # login doesn't unlock the keyring, and an app started against the locked
 # keyring doesn't find its password, makes a new one and writes it over the
 # old one: whatever the old password encrypted is lost for good.

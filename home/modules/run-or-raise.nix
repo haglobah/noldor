@@ -52,11 +52,6 @@ let
       wmClass = "kitty";
     }
     {
-      key = "<Super>y";
-      label = "Linphone";
-      command = "linphone";
-    }
-    {
       key = "<Super>s";
       label = "Signal";
       command = "signal-desktop";
