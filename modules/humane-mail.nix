@@ -164,6 +164,11 @@ in
     ];
   };
 
+  # Flow (./flow.nix) reads Beat's mail for its agents: he connects it with one
+  # click behind his humane.tools sign-in (ht's apps/mail/server/connect.ts).
+  systemd.services.humane-mail-prod.environment.MAIL_CONNECT_CLIENTS =
+    "flow=https://flow.humane.tools/api/mail/callback";
+
   services.humane-mail.instances = {
     prod = common // {
       domain = "mail.humane.tools";
