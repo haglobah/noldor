@@ -48,6 +48,11 @@ in
     folders = [ config.services.humane-time.instances.prod.dataDir ];
   };
 
+  # Flow (./flow.nix) changes Beat's Google calendars for its agents: he
+  # connects it with one click (ht's apps/time/server/connect.ts).
+  systemd.services.humane-time-prod.environment.TIME_CONNECT_CLIENTS =
+    "flow=https://flow.humane.tools/api/calendar/callback";
+
   services.humane-time.instances.prod = {
     enable = true;
     frontend = timePackages.time-frontend;
