@@ -22,35 +22,63 @@ fi
 # Address DDC only to connected external monitors, never `ddcutil detect`:
 # probing every bus sends DDC/CI to the Studio Display, which has none, and
 # its Thunderbolt DP receiver answers by dropping the video link.
-buses=()
+#
+# Each monitor gets its candidate buses in order, and the first one that
+# takes the command wins: the connector's own I2C adapters first (a DP
+# connector's AUX channel, or the DP-MST port behind a dock or hub, both
+# registered under the connector), then the adapter its ddc link names (HDMI
+# and DVI; on DP that is the GPU's hardware bus, which usually reaches
+# nothing). Globs, not find: /sys/class/drm/card*-* are symlinks, and find
+# does not descend a starting point that is a symlink.
+ddc_error=''
 for connector in "$sysfs_root"/class/drm/card*-*; do
   [[ "$(cat "$connector/status" 2>/dev/null)" == connected ]] || continue
-  [[ "$connector" == *-eDP-* ]] && continue
+  name=${connector##*/}
+  [[ "$name" == *-eDP-* || "$name" == *-LVDS-* || "$name" == *-DSI-* ]] && continue
   # EDID bytes 8-9 pack the PNP vendor ID; 06 10 is APP (Apple).
   vendor=$(od -An -tx1 -j8 -N2 "$connector/edid" 2>/dev/null | tr -d ' ')
   [[ "$vendor" == 0610 ]] && continue
-  # DP connectors own their AUX I2C adapter; HDMI points at it via ddc.
-  adapter=$(find "$connector" -maxdepth 1 -name 'i2c-*' -printf '%f\n' -quit)
-  if [[ -z "$adapter" && -L "$connector/ddc" ]]; then
-    adapter=$(basename "$(readlink "$connector/ddc")")
-  fi
-  [[ -n "$adapter" ]] && buses+=("${adapter#i2c-}")
-done
 
-ddc_error=''
-for bus in "${buses[@]}"; do
-  if output=$(ddcutil --bus "$bus" setvcp 10 "$delta" 10 2>&1); then
+  buses=()
+  for adapter in "$connector"/i2c-*; do
+    [[ -e "$adapter" ]] && buses+=("${adapter##*/i2c-}")
+  done
+  if [[ -L "$connector/ddc" ]]; then
+    ddc=$(basename "$(readlink "$connector/ddc")")
+    buses+=("${ddc#i2c-}")
+  fi
+
+  done_here=0
+  errors=''
+  for bus in "${buses[@]}"; do
+    if output=$(ddcutil --bus "$bus" setvcp 10 "$delta" 10 2>&1); then
+      done_here=1
+      break
+    fi
+    errors+="  bus $bus: $output"$'\n'
+  done
+  if (( done_here )); then
     changed=1
   else
     failed=1
-    ddc_error+="bus $bus: $output"$'\n'
+    [[ -n "$errors" ]] || errors=$'  no I2C bus found\n'
+    ddc_error+="$name:"$'\n'"$errors"
   fi
 done
 if (( changed && !failed )); then
   exit 0
 fi
 
-message='Could not adjust brightness on one or more monitors. Check DDC/CI and device permissions. Monitors must support DDC brightness control or Apple Studio Display USB control.'
+message='Could not adjust brightness on one or more monitors.'
+# The monitor answered on the bus (its EDID reads) but not to DDC/CI: on most
+# monitors that is a menu setting, off by default on some.
+if [[ "$ddc_error" == *'DDC communication failed'* ]]; then
+  message+=' Turn on DDC/CI in the monitor'"'"'s on-screen menu (Dell: Menu → Others → DDC/CI).'
+elif [[ "$ddc_error" == *'ermission denied'* ]]; then
+  message+=' No access to /dev/i2c-*: is hardware.i2c enabled and the user logged in again since?'
+elif [[ -z "$ddc_error" && "$apple_error" == *"No Apple Studio Display found"* ]]; then
+  message+=' No external monitor with DDC/CI or Apple Studio Display is connected.'
+fi
 printf '%s\nApple: %s\nDDC:\n%s' "$message" "$apple_error" "$ddc_error" >&2
 notify-send --urgency=critical 'Monitor brightness' "$message" || true
 exit 1
