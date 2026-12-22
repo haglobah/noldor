@@ -53,11 +53,6 @@
       flake = false;
     };
 
-    herdr = {
-      url = "github:herdrdev/herdr";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # nix-starter-kit = {
     #   url = "github:active-group/nix-starter-kit";
     #   inputs.nixpkgs.follows = "nixpkgs";
