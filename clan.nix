@@ -362,8 +362,6 @@ in
           ./modules/immich.nix
           ./modules/storagebox-secret.nix
           ./modules/audiobookshelf.nix
-          # Disabled 2026-08-18 to save ~950 MiB (code-server + elixir toolchain)
-          # ./modules/code-server.nix
           ./modules/sslh.nix
           ./modules/media-inbox-notify.nix
           inputs.notable.nixosModules.default
