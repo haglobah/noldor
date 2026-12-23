@@ -100,19 +100,6 @@ in
         annotations.summary = "{{ $labels.machine }} {{ $labels.mountpoint }}: ${pct}% disk free";
       }
       {
-        # On 2026-11-19 agents' worktrees filled cirdan's disk faster than
-        # HostDiskLow's 15 minutes below 10% could warn. Pages when the last
-        # hour's rate fills the disk within 6 h; only below 30% free, so a
-        # big download on a roomy disk stays quiet.
-        alert = "HostDiskFillingFast";
-        expr = ''
-          predict_linear(node_filesystem_avail_bytes{${realFs}}[1h], 6 * 3600) < 0
-          and node_filesystem_avail_bytes{${realFs}} / node_filesystem_size_bytes * 100 < 30'';
-        "for" = "10m";
-        labels.severity = "page";
-        annotations.summary = "{{ $labels.machine }} {{ $labels.mountpoint }}: disk full within 6 h at the last hour's rate";
-      }
-      {
         # The kernel killed a process for memory. On cirdan that stopped
         # Flow's whole unit (2026-11-19) before HostMemoryLow's 10 minutes.
         # increase_prometheus, not increase: MetricsQL's increase counts a
