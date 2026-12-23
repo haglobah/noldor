@@ -1,4 +1,4 @@
-# A failed Todo, Mail or Time updater run on orthanc posts to the same secret
+# A failed Todo, Mail, Time or Zelium updater run on orthanc posts to the same secret
 # ntfy.sh topic that Gatus pages on (./monitoring.nix). The updater's
 # OnFailure unit says whether it rolled back, and quotes the failed run's
 # log. On cirdan only the var is used, by Flow and Review (./flow.nix,
@@ -50,6 +50,11 @@ let
       name = "humane-time-prod";
       enable = (config.services.humane-time.instances.prod or { enable = false; }).enable;
       au = config.services.humane-time.instances.prod.autoUpdate;
+    }
+    ++ lib.optional (options.services ? zelium) {
+      name = "zelium";
+      inherit (config.services.zelium) enable;
+      au = config.services.zelium.autoUpdate;
     };
 
   # ExecStopPost of the updater: systemd sets SERVICE_RESULT and EXIT_STATUS
@@ -141,6 +146,9 @@ in
     }
     // lib.optionalAttrs (options.services ? humane-time) {
       humane-time.instances.prod.autoUpdate.notify = notify 5;
+    }
+    // lib.optionalAttrs (options.services ? zelium) {
+      zelium.autoUpdate.notify = notify 3;
     };
 
   systemd.services = lib.mkMerge (map gated candidates);
