@@ -174,8 +174,8 @@
     "codex-bin": {
       "flake": false,
       "locked": {
-        "lastModified": 1797545903,
-        "narHash": "sha256-JweYeE765KBDRn0MYea85eDDzLsSuzaQJu4RuD6+lWU=",
+        "lastModified": 1797988404,
+        "narHash": "sha256-3LQGktBqudN16GI62hZZz26Mg8Pd3WBn+fBm6movGC4=",
         "type": "tarball",
         "url": "https://github.com/openai/codex/releases/latest/download/codex-package-x86_64-unknown-linux-musl.tar.gz"
       },
