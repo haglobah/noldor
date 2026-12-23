@@ -217,16 +217,16 @@
         "nixpkgs-unstable": "nixpkgs-unstable"
       },
       "locked": {
-        "lastModified": 1797984894,
-        "narHash": "sha256-N9YW4YYpGtdzOEuEsnj47T3TsgRPwO2lbfkLZ/LmVkc=",
-        "ref": "noldor",
-        "rev": "6c64c1a196ee10478cfecc383ccef5a25df7408b",
-        "revCount": 511,
+        "lastModified": 1797985340,
+        "narHash": "sha256-ZIg0BFG1BO9TjK1e0/WytxTU1A56mSAdbSX6ho709/4=",
+        "ref": "main",
+        "rev": "2fc898fdafd4e8c2f5a47fc51e2631b4e271e568",
+        "revCount": 515,
         "type": "git",
         "url": "ssh://git@github.com/haglobah/colab.git"
       },
       "original": {
-        "ref": "noldor",
+        "ref": "main",
         "type": "git",
         "url": "ssh://git@github.com/haglobah/colab.git"
       }
