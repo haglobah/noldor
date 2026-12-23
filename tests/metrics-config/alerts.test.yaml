@@ -26,16 +26,12 @@ tests:
               summary: "todos prod: metrics endpoint unreachable for 3m"
 
   # 10 of 100 requests/min are app 500s: 10% > 5% with enough traffic.
-  - name: prod 5xx ratio pages, dev warns
+  - name: 5xx ratio pages
     interval: 1m
     input_series:
       - series: 'caddy_http_request_duration_seconds_count{machine="orthanc",host="todos.humane.tools",code="200",handler="subroute",server="srv0",method="GET"}'
         values: "0+90x15"
       - series: 'caddy_http_request_duration_seconds_count{machine="orthanc",host="todos.humane.tools",code="500",handler="subroute",server="srv0",method="GET"}'
-        values: "0+10x15"
-      - series: 'caddy_http_request_duration_seconds_count{machine="orthanc",host="dev.mail.humane.tools",code="200",handler="subroute",server="srv0",method="GET"}'
-        values: "0+90x15"
-      - series: 'caddy_http_request_duration_seconds_count{machine="orthanc",host="dev.mail.humane.tools",code="500",handler="subroute",server="srv0",method="GET"}'
         values: "0+10x15"
     alert_rule_test:
       - eval_time: 10m
@@ -47,12 +43,6 @@ tests:
               machine: orthanc
             exp_annotations:
               summary: "todos.humane.tools: 10% of requests fail with 5xx"
-          - exp_labels:
-              severity: warn
-              host: dev.mail.humane.tools
-              machine: orthanc
-            exp_annotations:
-              summary: "dev.mail.humane.tools: 10% of requests fail with 5xx"
 
   # 502/504 mean the backend is unreachable; that is Gatus' page.
   - name: gateway errors and low traffic do not fire
@@ -72,8 +62,6 @@ tests:
     input_series:
       - series: 'humane_mail_sync_age_seconds{job="mail",app="mail",instance="prod",machine="orthanc"}'
         values: "1900x10"
-      - series: 'humane_mail_sync_age_seconds{job="mail",app="mail",instance="dev",machine="orthanc"}'
-        values: "60x10"
     alert_rule_test:
       - eval_time: 8m
         alertname: MailSyncStale

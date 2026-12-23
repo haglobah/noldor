@@ -86,12 +86,10 @@ in
   # Preserve the current test-mode behavior explicitly. Switch production only
   # together with matching live credentials and HT's public product configuration.
   systemd.services.todo-home-prod.environment.CREEM_TEST_MODE = lib.mkDefault "true";
-  systemd.services.todo-home-dev.environment.CREEM_TEST_MODE = lib.mkDefault "true";
 
   clan.core.state.todo-home = {
     folders = [
       config.services.todo-home.prod.dataDir
-      config.services.todo-home.dev.dataDir
     ];
   };
   services.todo-home.prod = {
@@ -168,41 +166,6 @@ in
       # Optimally, I'd like this to be derived from `services.todo-home.<name>.frontend`,
       # and get rid of the sync server coupling in ht/flake.nix
       frontendFlakeOutput = "frontend-deploy";
-    };
-  };
-  services.todo-home.dev = {
-    enable = true;
-    domain = "dev.todos.humane.tools";
-    frontend = inputs.ht.packages.x86_64-linux.frontend-deploy-dev;
-    backend = inputs.ht.packages.x86_64-linux.backend;
-    envFiles = envFiles ++ [ (mailBridgeEnv "dev") ];
-    # No parent cookie domain here: every humane.tools subdomain would join
-    # the trust boundary, and production cookies must never reach dev. The
-    # distinct prefix keeps prod's shared cookies unreadable here regardless.
-    # Mail's proxied login still works without shared cookies; only seamless
-    # session hand-over between dev.todos and dev.mail is lost.
-    cookiePrefix = "humane-dev";
-    trustedOrigins = [ "https://dev.mail.humane.tools" ];
-    authPort = 3101;
-    syncPort = 3130;
-    metricsPort = 3139;
-
-    autoUpdate = {
-      enable = true;
-      repo = "git@github.com:haglobah/ht.git";
-      branch = "main";
-      interval = "*:0/1";
-      # This key is added to github
-      sshKeyFile = sshKey;
-      # nix-builds (clanServices/nix-builds) builds ht's buildJobs into R2;
-      # orthanc only downloads. 60 ticks of a minute give a build an hour
-      # before a commit counts as bad.
-      substituteOnly = true;
-      buildAttempts = 60;
-      # NOTE: This is the derivation the autoupdater tries to build.
-      # Optimally, I'd like this to be derived from `services.todo-home.<name>.frontend`,
-      # and get rid of the sync server coupling in ht/flake.nix
-      frontendFlakeOutput = "frontend-deploy-dev";
     };
   };
 }

@@ -26,7 +26,7 @@ let
   row = title: panels: { inherit title panels; };
 
   apps = ''job=~"todos|mail|notable"'';
-  vhosts = ''machine="orthanc", host=~"(dev\\.)?(todos|mail)\\.humane\\.tools"'';
+  vhosts = ''machine="orthanc", host=~"(todos|mail)\\.humane\\.tools"'';
   requests =
     extra: "sum by (host) (rate(caddy_http_request_duration_seconds_count{${vhosts}${extra}}[5m]))";
   perInstance.alias = [ "{{app}} {{instance}}" ];

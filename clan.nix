@@ -223,6 +223,12 @@ in
         ]
         ++ lib.optionals todoHomeBackupEnabled [ ./modules/todo-home-backup-source.nix ];
 
+        # 4 GB RAM and no other swap: a cushion for the live services.
+        zramSwap = {
+          enable = true;
+          memoryPercent = 100;
+        };
+
         environment.systemPackages = with pkgs; [
           git
           # needed for xterm-kitty being available

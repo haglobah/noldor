@@ -1,4 +1,4 @@
-# Humane Mail on orthanc: dev follows ht main, prod follows v* tags, like Todo.
+# Humane Mail on orthanc, following ht's v* tags, like Todo.
 # Module and rollout notes: ht/apps/mail/docs/production.md; the Todo-side
 # settings this pairs with live in ./todo-home.nix.
 {
@@ -12,10 +12,9 @@ let
   mailPackages = inputs.ht.packages.x86_64-linux;
   sshKey = config.clan.core.vars.generators.openssh.files."ssh.id_ed25519".path;
 
-  # One generator per instance: dev and prod must not share a credentials key
-  # or bridge token. Two files come out of one run so both sides of the Todo
-  # bridge hold the same token: `mail_env` is the Mail engine's environment
-  # file, `todo_env` joins the matching Todo instance's envFiles.
+  # Two files come out of one run so both sides of the Todo bridge hold the
+  # same token: `mail_env` is the Mail engine's environment file, `todo_env`
+  # joins the matching Todo instance's envFiles.
   #
   # NEVER regenerate an instance whose Mail database holds accounts: a new
   # CREDENTIALS_KEY makes every stored IMAP credential unreadable and the
@@ -61,8 +60,8 @@ let
 
   # The Google OAuth client for "Sign in with Google" (ht FDR-003). Its own
   # generator, separate from `bridge`, so entering or rotating the client
-  # never regenerates CREDENTIALS_KEY. One client serves both instances; its
-  # redirect URIs must list each origin + /api/oauth/google/callback.
+  # never regenerates CREDENTIALS_KEY. Its redirect URIs must list the origin
+  # + /api/oauth/google/callback.
   googleOAuth = {
     files."google_env" = { };
     prompts."client-id" = {
@@ -86,9 +85,7 @@ let
   # Read & review ↔ Links (ht's docs/adr/ADR-007): prod Mail and the Links
   # worker (./links-worker.nix) hold one secret, and Mail names each owner by
   # their humane.tools account, which Links records at sign-in. Its own
-  # generator, so it never touches CREDENTIALS_KEY. Prod only: dev Mail signs
-  # in against dev Todos, whose users Links does not know, so dev runs
-  # without the bridge.
+  # generator, so it never touches CREDENTIALS_KEY.
   linksBridge = {
     files."mail_env" = { };
     files."links_env" = { };
@@ -103,7 +100,7 @@ let
   # Native push to the Mail iOS shell (ht's ADR-008 step 2): the APNs auth
   # key Humane Tools, Inc. made in the developer portal (Keys, Apple Push
   # Notifications service). Its own generator, so it never touches
-  # CREDENTIALS_KEY. Prod only: the shell loads mail.humane.tools.
+  # CREDENTIALS_KEY.
   apns = {
     files."mail_env" = { };
     prompts."key-id" = {
@@ -151,7 +148,6 @@ in
 
   clan.core.vars.generators = {
     humane-mail-prod = bridge "https://mail.humane.tools";
-    humane-mail-dev = bridge "https://dev.mail.humane.tools";
     humane-mail-google = googleOAuth;
     mail-links-bridge = linksBridge;
     humane-mail-apns = apns;
@@ -160,7 +156,6 @@ in
   clan.core.state.humane-mail = {
     folders = [
       config.services.humane-mail.instances.prod.dataDir
-      config.services.humane-mail.instances.dev.dataDir
     ];
   };
 
@@ -194,24 +189,6 @@ in
       autoUpdate = common.autoUpdate // {
         strategy = "tag";
         tagPattern = "v*";
-      };
-    };
-    dev = common // {
-      domain = "dev.mail.humane.tools";
-      port = 3301;
-      metricsPort = 3309;
-      authServiceUrl = "https://dev.todos.humane.tools";
-      environmentFile = config.clan.core.vars.generators.humane-mail-dev.files.mail_env.path;
-      extraEnvironmentFiles = [ googleEnv ];
-      # Dev deploys on every push to main, and orthanc's disk is small: one
-      # known-good snapshot to roll back to and one nightly are enough.
-      backup = {
-        keepKnownGood = 1;
-        keepOther = 1;
-      };
-      autoUpdate = common.autoUpdate // {
-        strategy = "branch";
-        branch = "main";
       };
     };
   };

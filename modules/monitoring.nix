@@ -50,13 +50,7 @@
           success-threshold = 2;
           send-on-resolved = true;
         };
-        # Dev down is a note, not a page.
         overrides = [
-          {
-            group = "dev.todos.humane.tools";
-            priority = 3;
-            click = "https://dev.todos.humane.tools/";
-          }
           {
             group = "flow";
             click = "https://flow.humane.tools/";
@@ -119,7 +113,7 @@
             ])
           ];
         in
-        instance "todos.humane.tools" ++ instance "dev.todos.humane.tools" ++ flow ++ review;
+        instance "todos.humane.tools" ++ flow ++ review;
     };
   };
 }

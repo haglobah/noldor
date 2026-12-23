@@ -37,14 +37,14 @@ let
         name = "todo-home-${i}";
         enable = (config.services.todo-home.${i} or { enable = false; }).enable;
         au = config.services.todo-home.${i}.autoUpdate;
-      }) [ "prod" "dev" ]
+      }) [ "prod" ]
     )
     ++ lib.optionals (options.services ? humane-mail) (
       map (i: {
         name = "humane-mail-${i}";
         enable = (config.services.humane-mail.instances.${i} or { enable = false; }).enable;
         au = config.services.humane-mail.instances.${i}.autoUpdate;
-      }) [ "prod" "dev" ]
+      }) [ "prod" ]
     )
     ++ lib.optional (options.services ? humane-time) {
       name = "humane-time-prod";
@@ -64,7 +64,12 @@ let
     name:
     pkgs.writeShellScript "${name}-updater-alert-gate" ''
       set -u
-      export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.findutils ]}
+      export PATH=${
+        lib.makeBinPath [
+          pkgs.coreutils
+          pkgs.findutils
+        ]
+      }
       STATE=/var/lib/${name}-updater
       SINCE=$STATE/fetch-failing-since
       HOST=${hostDir}/fetch-alerted
@@ -134,15 +139,13 @@ in
     '';
   };
 
-  # Same priorities as Gatus: prod pages (5), dev is a plain note (3).
+  # Same priorities as Gatus: Todos, Mail and Time page (5), Zelium is a plain note (3).
   services =
     lib.optionalAttrs (options.services ? todo-home) {
       todo-home.prod.autoUpdate.notify = notify 5;
-      todo-home.dev.autoUpdate.notify = notify 3;
     }
     // lib.optionalAttrs (options.services ? humane-mail) {
       humane-mail.instances.prod.autoUpdate.notify = notify 5;
-      humane-mail.instances.dev.autoUpdate.notify = notify 3;
     }
     // lib.optionalAttrs (options.services ? humane-time) {
       humane-time.instances.prod.autoUpdate.notify = notify 5;
