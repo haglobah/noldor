@@ -213,8 +213,8 @@ in
           # The orthanc deploys' build host copies their closures in.
           ./modules/aule-deploys.nix
 
-          # inputs.colab.nixosModules.default
-          # ./modules/colab.nix
+          inputs.colab.nixosModules.default
+          ./modules/zelium.nix
 
           ./modules/sslh.nix
           ./modules/catppuccin-cache.nix
